@@ -8,6 +8,7 @@ This project uses the following packages. Their full license files are distribut
 - TypeScript — Apache-2.0. https://github.com/microsoft/TypeScript/blob/main/LICENSE.txt
 - @types/three — MIT, DefinitelyTyped contributors.
 - Happy DOM — MIT, David Ortner and contributors (development tests only).
+- @resvg/resvg-js — Mozilla Public License 2.0 (development image export only). https://github.com/thx/resvg-js/blob/main/LICENSE
 - Google Fonts: DM Sans, Manrope, Noto Sans JP — SIL Open Font License 1.1. Loaded remotely; system fallback is provided.
 
 AtCoder is a reference only; no AtCoder content or assets are bundled.

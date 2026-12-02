@@ -31,6 +31,19 @@ npm run preview
 
 このフォルダーをGitリポジトリとしてVercelにインポート。Framework Preset は Vite、Build Command は `npm run build`、Output Directory は `dist`。`vercel.json` に設定済みです。環境変数やサーバーは不要です。
 
+## OGP
+
+公開URLは `https://jumping-takashi.vercel.app/` に設定済みです。`index.html` と単体HTMLに、OGP・Xの大きな画像カード・正規URLを静的に出力します。共有画像は `public/ogp.png`（1200×630）で、人間と旗のゲームアイコンを使い、正解ルートや選択肢を載せません。ゲーム内に共有ボタンは追加しません。
+
+Vercelの本番ドメインが環境変数で渡される場合は、そのURLを使用します。別の公開先に変更する場合は、ビルド時の `SITE_URL` で上書きできます。独自のサブディレクトリにも対応します。URLの決定はビルド時に行い、クローラー側のJavaScript実行は不要です。[OGP仕様](https://ogp.me/)・[Vercelのシステム環境変数](https://vercel.com/docs/environment-variables/system-environment-variables)を参照。
+
+```powershell
+$env:SITE_URL = 'https://example.com/game/'
+npm.cmd run build
+```
+
+画像を編集して書き出す場合は `npm run ogp` を実行します。PNGは同梱済みなので、通常のビルドでの再生成や日本語フォントの追加は不要です。編集用の `public/ogp.svg` と、生成スクリプト `scripts/build-ogp.mjs` も含めています。HTML単体は従来どおりオフラインで遊べますが、SNSのOGP取得にはHTMLと画像のWeb公開が必要です。更新した `dist/` を再デプロイすると公開側へ反映できます。
+
 ## 操作
 
 - 大きなA〜Dボタンで、全ターンの距離を先に選択。横の一覧では全ターンの選択肢を確認・変更できます。通常1〜50は2択、EX 1〜5は3択、EX 6〜10は4択。同じステージ内では全ターンの選択肢数を統一しています。PCでは1〜4、2択ならA / D、3・4択ならA〜Dでも順番に選べます。選択中はキャラクターは動きません。

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "ogp": "node scripts/build-ogp.mjs",
     "dev": "vite --configLoader native --host 127.0.0.1",
     "build": "tsc --noEmit && vite build --configLoader native && node scripts/build-standalone.mjs",
     "preview": "vite preview --configLoader native --host 127.0.0.1",
@@ -14,6 +15,7 @@
     "three": "^0.180.0"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@types/three": "^0.180.0",
     "happy-dom": "^21.0.4",
     "typescript": "~5.9.3",

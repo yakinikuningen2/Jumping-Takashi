@@ -1,6 +1,7 @@
 import { build } from 'vite';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, copyFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import {socialMetadata} from './social-meta.mjs';
 
 const projectRoot=fileURLToPath(new URL('../',import.meta.url));
 // IIFE output includes Three.js and all game code. Inline CSS and JS eliminate
@@ -22,11 +23,13 @@ const license=await readFile(new URL('../public/licenses/three-LICENSE.txt',impo
 const icon=await readFile(new URL('../public/favicon.svg',import.meta.url),'utf8');
 const html=`<!doctype html>
 <html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e7f4ef"><title>Jumping Takashi</title>
+${socialMetadata()}
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(icon)}">
 <style>${css.replace(/<\/style/gi,'<\\/style')}</style></head><body>
 <div id="app"><p style="padding:40px">Jumping Takashi を起動しています…</p><noscript>JavaScriptを有効にしてください。</noscript></div>
 <script>/* Three.js license:\n${license.replace(/\*\//g,'* /')}\n*/\n${script.replace(/<\/script/gi,'<\\/script')}</script></body></html>`;
 await mkdir(new URL('../dist/',import.meta.url),{recursive:true});
+for(const target of ['../ogp.png','../dist/ogp.png'])await copyFile(new URL('../public/ogp.png',import.meta.url),new URL(target,import.meta.url));
 // Keep existing local-file bookmarks usable with the renamed game.
 for(const filename of ['Jumping-Takashi.html','JUMP-EXACT.html']){
   await writeFile(new URL(`../${filename}`,import.meta.url),html);
