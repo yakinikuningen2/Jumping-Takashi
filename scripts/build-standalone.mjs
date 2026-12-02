@@ -1,0 +1,34 @@
+import { build } from 'vite';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+
+const projectRoot=fileURLToPath(new URL('../',import.meta.url));
+// IIFE output includes Three.js and all game code. Inline CSS and JS eliminate
+// file:// module requests, CORS failures, and a runtime dependency on Node/npm.
+const result=await build({
+  root:projectRoot,configFile:false,publicDir:false,
+  build:{write:false,minify:true,cssCodeSplit:false,
+    lib:{entry:fileURLToPath(new URL('../src/main.ts',import.meta.url)),name:'JumpingTakashi',formats:['iife'],fileName:'game'},
+    rollupOptions:{output:{inlineDynamicImports:true}},
+  },
+});
+const bundles=Array.isArray(result)?result:[result];
+if(bundles.some(bundle=>!('output'in bundle)))throw Error('Expected standalone build output.');
+const output=bundles.flatMap(bundle=>bundle.output);
+const script=output.filter(item=>item.type==='chunk').map(item=>item.code).join('\n');
+const css=output.filter(item=>item.type==='asset'&&item.fileName.endsWith('.css')).map(item=>typeof item.source==='string'?item.source:Buffer.from(item.source).toString('utf8')).join('\n').replace(/@import\s+url\([^;]+;/g,'');
+if(!script||!css)throw Error('Standalone JS or CSS is missing.');
+const license=await readFile(new URL('../public/licenses/three-LICENSE.txt',import.meta.url),'utf8');
+const html=`<!doctype html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e7f4ef"><title>Jumping Takashi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23153e3b'/%3E%3Cpath d='M16 38V24h12v14zm20 0V24h12v14z' fill='%23b9ec7b'/%3E%3C/svg%3E">
+<style>${css.replace(/<\/style/gi,'<\\/style')}</style></head><body>
+<div id="app"><p style="padding:40px">Jumping Takashi を起動しています…</p><noscript>JavaScriptを有効にしてください。</noscript></div>
+<script>/* Three.js license:\n${license.replace(/\*\//g,'* /')}\n*/\n${script.replace(/<\/script/gi,'<\\/script')}</script></body></html>`;
+await mkdir(new URL('../dist/',import.meta.url),{recursive:true});
+// Keep existing local-file bookmarks usable with the renamed game.
+for(const filename of ['Jumping-Takashi.html','JUMP-EXACT.html']){
+  await writeFile(new URL(`../${filename}`,import.meta.url),html);
+  await writeFile(new URL(`../dist/${filename}`,import.meta.url),html);
+}
+console.log(`Standalone HTML ready: Jumping-Takashi.html (${(Buffer.byteLength(html)/1024).toFixed(0)} KiB)`);
