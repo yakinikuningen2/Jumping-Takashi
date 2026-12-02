@@ -1,6 +1,6 @@
 import { springLabel, type Stage } from './game';
 
-export type MarkerKind='start'|'goal'|'hazard'|'spring'|'warp-in'|'warp-out'|'key';
+export type MarkerKind='start'|'goal'|'hazard'|'spring'|'warp'|'key';
 export interface LayoutMarker { kind:MarkerKind; label:string; description:string; requiresKey?:boolean }
 export interface LayoutEntry { position:number; items:readonly LayoutMarker[] }
 export interface ProjectedPoint extends LayoutEntry { x:number; labelLeft:number; labelWidth:number; lane:number; labelTop:number }
@@ -22,8 +22,8 @@ export function stageLayout(stage:Stage):readonly LayoutEntry[] {
   for(const position of stage.hazards)add(position,'hazard','▲トゲ','トゲ');
   for(const [position,effect] of Object.entries(stage.springs))add(Number(position),'spring',springLabel(effect),`ばね ${springLabel(effect)}`);
   for(const [from,to] of Object.entries(stage.warps)){
-    add(Number(from),'warp-in',`入→${to}`,`ワープ入口 → ${to}マス目`);
-    add(to,'warp-out',`出←${from}`,`ワープ出口 ← ${from}マス目`);
+    add(Number(from),'warp',`↔${to}`,`ワープ ↔ ${to}マス目`);
+    add(to,'warp',`↔${from}`,`ワープ ↔ ${from}マス目`);
   }
   if(stage.key!==null)add(stage.key,'key','鍵');
   return [...entries].sort(([a],[b])=>a-b).map(([position,items])=>({position,items:[...items.values()]}));

@@ -19,9 +19,10 @@ const script=output.filter(item=>item.type==='chunk').map(item=>item.code).join(
 const css=output.filter(item=>item.type==='asset'&&item.fileName.endsWith('.css')).map(item=>typeof item.source==='string'?item.source:Buffer.from(item.source).toString('utf8')).join('\n').replace(/@import\s+url\([^;]+;/g,'');
 if(!script||!css)throw Error('Standalone JS or CSS is missing.');
 const license=await readFile(new URL('../public/licenses/three-LICENSE.txt',import.meta.url),'utf8');
+const icon=await readFile(new URL('../public/favicon.svg',import.meta.url),'utf8');
 const html=`<!doctype html>
 <html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e7f4ef"><title>Jumping Takashi</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23153e3b'/%3E%3Cpath d='M16 38V24h12v14zm20 0V24h12v14z' fill='%23b9ec7b'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${encodeURIComponent(icon)}">
 <style>${css.replace(/<\/style/gi,'<\\/style')}</style></head><body>
 <div id="app"><p style="padding:40px">Jumping Takashi を起動しています…</p><noscript>JavaScriptを有効にしてください。</noscript></div>
 <script>/* Three.js license:\n${license.replace(/\*\//g,'* /')}\n*/\n${script.replace(/<\/script/gi,'<\\/script')}</script></body></html>`;

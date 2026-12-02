@@ -95,13 +95,13 @@ export class GameScene {
     }
     const atlas=document.createElement('canvas');atlas.width=1024;atlas.height=1024;const ctx=atlas.getContext('2d')!;
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 29px monospace';ctx.fillStyle='#426b5c';
-    for(let i=0;i<256;i++)ctx.fillText(String(i-64),(i%16)*64+32,Math.floor(i/16)*64+32);
+    for(let i=0;i<256;i++)ctx.fillText(String(min+i),(i%16)*64+32,Math.floor(i/16)*64+32);
     const tex=new THREE.CanvasTexture(atlas);tex.colorSpace=THREE.SRGBColorSpace;
     const labelMat=new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false});
     const guide=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(min*UNIT,-.1,0),new THREE.Vector3(max*UNIT,-.1,0)]),new THREE.LineDashedMaterial({color:0x7db49b,dashSize:.06,gapSize:.18,transparent:true,opacity:.55}));guide.computeLineDistances();guide.name='air-coordinate-guide';this.stageGroup.add(guide);
     for(let p=min;p<=max;p++) {
       const endpoint=p===0||p===stage.goal;
-      const idx=p+64;if(idx>=0&&idx<256) {const g=new THREE.PlaneGeometry(.55,.55);const uv=g.getAttribute('uv');for(let i=0;i<uv.count;i++)uv.setXY(i,((idx%16)+uv.getX(i))/16,1-(Math.floor(idx/16)+1-uv.getY(i))/16);const label=this.mesh(g,labelMat,p*UNIT,endpoint?.023:-.12,endpoint?.09:.55);label.rotation.x=-Math.PI/2;label.castShadow=false;label.receiveShadow=false;label.name='coordinate-label';}
+      const idx=p-min;if(idx>=0&&idx<256) {const g=new THREE.PlaneGeometry(.55,.55);const uv=g.getAttribute('uv');for(let i=0;i<uv.count;i++)uv.setXY(i,((idx%16)+uv.getX(i))/16,1-(Math.floor(idx/16)+1-uv.getY(i))/16);const label=this.mesh(g,labelMat,p*UNIT,endpoint?.023:-.12,endpoint?.09:.55);label.rotation.x=-Math.PI/2;label.castShadow=false;label.receiveShadow=false;label.name='coordinate-label';}
       if(stage.hazards.includes(p))for(const dz of [-.26,.1])for(const dx of [-.24,.22])this.mesh(new THREE.ConeGeometry(.12,.34,4),this.material(0xd96f55),p*UNIT+dx,.21,dz);
       if(stage.springs[p])this.makeSpring(p,stage.springs[p]);
       if(p in stage.warps||Object.values(stage.warps).includes(p)) {const ring=this.mesh(new THREE.TorusGeometry(.33,.06,8,24),this.material(C.purple),p*UNIT,.13,0);ring.rotation.x=-Math.PI/2;}

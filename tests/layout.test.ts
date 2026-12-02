@@ -9,9 +9,9 @@ describe('authored stage layout',()=>{
   it('sorts signed coordinates numerically and includes every overlapping object and warp endpoint',()=>{
     const stage=make({hazards:[2,-6],springs:{2:{kind:'multiply',value:2},10:{kind:'add',value:5}},warps:{2:-6},key:2});
     expect(descriptions(stage)).toEqual([
-      {position:-6,items:['トゲ','ワープ出口 ← 2マス目']},
+      {position:-6,items:['トゲ','ワープ ↔ 2マス目']},
       {position:0,items:['スタート']},
-      {position:2,items:['トゲ','ばね ×2','ワープ入口 → -6マス目','鍵']},
+      {position:2,items:['トゲ','ばね ×2','ワープ ↔ -6マス目','鍵']},
       {position:10,items:['ばね +5']},
       {position:20,items:['ゴール（鍵が必要）']},
     ]);
