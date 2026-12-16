@@ -10,6 +10,7 @@ const C={ink:0x174d47,teal:0x39a692,mint:0xa3d7bc,green:0xc6ed8a,coral:0xec8e76,
 export class GameScene {
   private renderer:THREE.WebGLRenderer;
   private scene=new THREE.Scene();
+  private atmosphere=new THREE.Fog(0xe7f4ef,45,110);
   private camera=new THREE.PerspectiveCamera(34,1,0.1,250);
   private stageGroup=new THREE.Group();
   private character=new THREE.Group();
@@ -21,6 +22,8 @@ export class GameScene {
   private landingTime=0;private settings:Settings;
   private resizeObserver:ResizeObserver;
   private frame=0;private lastTime=0;private dead=false;
+  private editorPick:((position:number)=>void)|null=null;
+  private editorRange:readonly [number,number]=[0,16];
   constructor(private host:HTMLElement,settings:Settings) {
     this.settings=settings;
     this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
@@ -29,7 +32,7 @@ export class GameScene {
     this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
     this.renderer.domElement.setAttribute('aria-label','人間のキャラクターと、スタート・ゴールだけの足場。途中の座標は空中の目印です。操作は下のジャンプボタンから行えます。');
     host.appendChild(this.renderer.domElement);
-    this.scene.fog=new THREE.Fog(0xe7f4ef,45,110);
+    this.scene.fog=this.atmosphere;
     this.scene.add(new THREE.HemisphereLight(0xffffff,0x85bca7,2.5));
     const light=new THREE.DirectionalLight(0xfff8e7,3.4);light.position.set(-4,12,8);light.castShadow=true;
     light.shadow.mapSize.set(1024,1024);light.shadow.camera.left=-25;light.shadow.camera.right=25;light.shadow.camera.top=15;light.shadow.camera.bottom=-15;light.shadow.bias=-0.001;this.scene.add(light);
@@ -38,9 +41,18 @@ export class GameScene {
     this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(host);this.resize();
     let drag:{x:number;y:number;id:number}|null=null;
     host.addEventListener('pointerdown',e=>{if(e.target!==this.renderer.domElement)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};host.setPointerCapture(e.pointerId);});
-    host.addEventListener('pointermove',e=>{if(!drag)return;this.yaw=THREE.MathUtils.clamp(this.yaw+(e.clientX-drag.x)*0.004,-.65,.65);this.zoom=THREE.MathUtils.clamp(this.zoom+(e.clientY-drag.y)*.003,.65,1.7);drag.x=e.clientX;drag.y=e.clientY;});
+    host.addEventListener('pointermove',e=>{if(!drag)return;if(this.editorPick){const span=(this.editorRange[1]-this.editorRange[0])*UNIT;this.targetFocus=THREE.MathUtils.clamp(this.targetFocus-(e.clientX-drag.x)*span*this.zoom/Math.max(1,host.clientWidth),this.editorRange[0]*UNIT,this.editorRange[1]*UNIT);}else this.yaw=THREE.MathUtils.clamp(this.yaw+(e.clientX-drag.x)*0.004,-.65,.65);this.zoom=THREE.MathUtils.clamp(this.zoom+(e.clientY-drag.y)*.003,this.editorPick?.06:.65,this.editorPick?2.5:1.7);drag.x=e.clientX;drag.y=e.clientY;});
     const end=()=>{drag=null;};host.addEventListener('pointerup',end);host.addEventListener('pointercancel',end);
-    host.addEventListener('wheel',e=>{e.preventDefault();this.zoom=THREE.MathUtils.clamp(this.zoom+e.deltaY*.001,.65,1.7);},{passive:false});
+    let tap:{x:number;y:number}|null=null;
+    host.addEventListener('pointerdown',event=>{if(this.editorPick&&event.target===this.renderer.domElement)tap={x:event.clientX,y:event.clientY};});
+    host.addEventListener('pointerup',event=>{
+      const start=tap;tap=null;if(!start||!this.editorPick||Math.hypot(event.clientX-start.x,event.clientY-start.y)>8)return;
+      const rect=this.renderer.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1),this.camera);
+      const hit=ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),new THREE.Vector3());
+      if(hit){const position=Math.round(hit.x/UNIT);if(position>=this.editorRange[0]&&position<=this.editorRange[1])this.editorPick(position);}
+    });
+    host.addEventListener('wheel',e=>{e.preventDefault();this.zoom=THREE.MathUtils.clamp(this.zoom+e.deltaY*.001,this.editorPick?.06:.65,this.editorPick?2.5:1.7);},{passive:false});
     this.frame=requestAnimationFrame(this.tick);
   }
   configure(settings:Settings):void {this.settings=settings;this.renderer.setPixelRatio(Math.min(window.devicePixelRatio,settings.quality==='low'?1:1.6));this.renderer.shadowMap.enabled=settings.quality!=='low';this.resize();}
@@ -84,9 +96,10 @@ export class GameScene {
     group.traverse(o=>{if(o instanceof THREE.InstancedMesh)o.dispose();if(o instanceof THREE.Mesh||o instanceof THREE.Line){geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material]){materials.add(m);if('map'in m&&m.map instanceof THREE.Texture)textures.add(m.map);}}});
     geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());materials.forEach(m=>m.dispose());group.clear();
   }
-  setStage(stage:Stage,state:GameState):void {
+  setEditorPick(callback:((position:number)=>void)|null,range?:readonly [number,number]):void {this.editorPick=callback;if(range)this.editorRange=range;this.scene.fog=callback?null:this.atmosphere;this.camera.far=callback?3000:250;this.camera.updateProjectionMatrix();}
+  setStage(stage:Stage,state:GameState,extent?:readonly [number,number]):void {
     this.release(this.stageGroup);this.stage=stage;this.yaw=0;this.zoom=1;this.focus=stage.goal*UNIT*.45;this.targetFocus=this.focus;
-    const [min,max]=stageBounds(stage);
+    const [min,max]=extent??stageBounds(stage);
     // Solid ground exists at the two endpoints only. Intermediate positions
     // are air stops, with non-solid number and gimmick markers.
     for(const p of new Set([0,stage.goal])) {
@@ -119,6 +132,7 @@ export class GameScene {
       this.stageGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineDashedMaterial({color:C.purple,dashSize:.18,gapSize:.15,transparent:true,opacity:.7})).computeLineDistances());
     }
     this.sync(state);
+    if(extent)this.focus=this.targetFocus=(min+max)*UNIT/2;
   }
   sync(state:GameState):void {this.character.position.set(state.position*UNIT,.04,0);this.character.scale.setScalar(1);this.spinPivot.rotation.set(0,0,0);this.poseHuman(null);this.targetFocus=(state.position*.57+(this.stage?.goal??0)*.43)*UNIT;const key=this.stageGroup.getObjectByName('key');if(key)key.visible=!state.hasKey;const lock=this.stageGroup.getObjectByName('goal-lock');if(lock)setGoalLockState(lock,state.hasKey);}
   animate(step:Step):Promise<void> {
@@ -147,10 +161,10 @@ export class GameScene {
       const squash=Math.sin((time-this.landingTime)/220*Math.PI)*.17;this.character.scale.set(1+squash*.5,1-squash,1+squash*.5);
     }else {this.character.scale.setScalar(1);this.poseHuman(null);}
     this.focus+=(this.targetFocus-this.focus)*.065;
-    const span=Math.abs((this.stage?.goal??8)*UNIT-this.character.position.x);
+    const span=this.editorPick?(this.editorRange[1]-this.editorRange[0])*UNIT:Math.abs((this.stage?.goal??8)*UNIT-this.character.position.x);
     const mobile=this.camera.aspect<.8;
     const fitDistance=span/(Math.max(.6,this.camera.aspect)*.46)+9;
-    const distance=Math.max(mobile?17:15,Math.min(75,fitDistance))*this.zoom;
+    const distance=Math.max(mobile?17:15,Math.min(this.editorPick?500:75,fitDistance))*this.zoom;
     this.camera.position.set(this.focus+distance*(.32+this.yaw),distance*.64,distance*.86);
     this.camera.lookAt(this.focus,-.15,0);
     const key=this.stageGroup.getObjectByName('key');if(key&&!this.settings.reducedMotion)key.rotation.y=time*.001;

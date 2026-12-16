@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { Window, type HTMLButtonElement, type HTMLElement, type HTMLDialogElement } from 'happy-dom';
+import { Window, type HTMLButtonElement, type HTMLElement, type HTMLDialogElement,type HTMLInputElement,type HTMLSelectElement } from 'happy-dom';
 import { freshSave, SAVE_KEY } from '../src/save';
 import { initialState, jump, solve, type Stage } from '../src/game';
 import { STAGES } from '../src/stages';
+import {DRAFT_KEY} from '../src/course-drafts';
 
 const html=readFileSync(new URL('../Jumping-Takashi.html',import.meta.url),'utf8');
 const source=readFileSync(new URL('../index.html',import.meta.url),'utf8');
@@ -19,6 +20,8 @@ function routeUsing(stage:Stage,choice:number):number[] {
 function launch(url='file:///C:/Games/Jumping-Takashi.html',cleared:number[]=[],viewport:[number,number]=[1024,768]):Window {
   const window=new Window({url,width:viewport[0],height:viewport[1],settings:{enableJavaScriptEvaluation:true,disableJavaScriptFileLoading:true,enableCSSFileLoading:false,suppressInsecureJavaScriptEnvironmentWarning:true}});
   windows.push(window);
+  Object.defineProperty(window,'structuredClone',{value:structuredClone});
+  window.fetch=vi.fn(async()=>{throw Error('Supabase is offline');}) as typeof window.fetch;
   if(cleared.length){const data=freshSave();data.cleared=cleared;window.localStorage.setItem(SAVE_KEY,JSON.stringify(data));}
   window.document.write(html.replace(/<script>[\s\S]*?<\/script>/g,''));
   const script=html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
@@ -28,9 +31,43 @@ function launch(url='file:///C:/Games/Jumping-Takashi.html',cleared:number[]=[],
 }
 afterEach(async()=>{for(const window of windows.splice(0))await window.happyDOM.close();});
 describe('the delivered HTML, without a development server',()=>{
+  it.each([[1366,768],[390,844],[320,568],[844,390]] as [number,number][])('shows legal links on the title at %i × %i',(width,height)=>{
+    const window=launch('file:///C:/Games/Jumping-Takashi.html',[],[width,height]),doc=window.document;
+    const footer=doc.querySelector<HTMLElement>('#footer')!;
+    expect(footer.hidden).toBe(false);
+    expect([...footer.querySelectorAll('a')].map(a=>[a.textContent,a.getAttribute('href')])).toEqual([['プライバシーポリシー','./privacy.html'],['利用規約','./terms.html'],['お問い合わせ','https://docs.google.com/forms/d/e/1FAIpQLScdje_hIKYSUIdS4H2OXE95MJBN-4AJRZF2_MDhBhHYu7XjFA/viewform']]);
+    expect(window.getComputedStyle(footer.querySelector('nav')!).display).not.toBe('none');
+    expect(window.getComputedStyle(doc.body).overflow).toBe('hidden');
+  });
+  it.each([[1366,768],[390,844],[320,568],[844,390]] as [number,number][])('keeps official play and local editing offline at %s × %s',async(width,height)=>{
+    const window=launch('http://127.0.0.1:5173/',[],[width,height]),doc=window.document;
+    expect([...doc.querySelectorAll('.course-title-actions button')].map(b=>b.textContent)).toEqual(['公式コース','コースをつくる','みんなのコース','マイコース']);
+    doc.querySelector<HTMLButtonElement>('#start-over')!.click();doc.querySelector<HTMLButtonElement>('#jump-0')!.click();doc.querySelector<HTMLButtonElement>('#jump-1')!.click();
+    await expect.poll(()=>doc.querySelector('#result-title')?.textContent).toBe('STAGE CLEAR');expect(doc.querySelector('#custom-share')).toBeNull();
+    doc.querySelector<HTMLButtonElement>('#home')!.click();const saved=window.localStorage.getItem(SAVE_KEY);doc.querySelector<HTMLButtonElement>('#create-course')!.click();
+    expect(doc.querySelector<HTMLElement>('#course-hub')!.hidden).toBe(false);expect(window.getComputedStyle(doc.body).overflow).toBe('hidden');
+    const name=doc.querySelector<HTMLInputElement>('#course-name')!;name.value='Offline course';name.dispatchEvent(new window.Event('change'));
+    doc.querySelector<HTMLButtonElement>('#draft-save')!.click();await expect.poll(()=>window.localStorage.getItem(DRAFT_KEY)).toContain('Offline course');
+    doc.querySelector<HTMLButtonElement>('#test-course')!.click();await expect.poll(()=>doc.querySelector('.stage-stat b')?.textContent).toBe('テスト');
+    for(const choice of [1,0,1])doc.querySelector<HTMLButtonElement>('#jump-'+choice)!.click();
+    await expect.poll(()=>doc.querySelector('#result-title')?.textContent).toBe('COURSE CLEAR');
+    doc.querySelector<HTMLButtonElement>('#custom-back')!.click();await expect.poll(()=>doc.querySelector('#editor-body')?.textContent).toContain('クリア済み');
+    expect(doc.querySelector<HTMLButtonElement>('#publish-course')!.disabled).toBe(false);expect(window.localStorage.getItem(SAVE_KEY)).toBe(saved);expect(window.fetch).not.toHaveBeenCalled();
+    doc.querySelector<HTMLButtonElement>('[data-editor-tab="0"]')!.click();const changed=doc.querySelector<HTMLInputElement>('#course-name')!;changed.value='Changed';changed.dispatchEvent(new window.Event('change'));
+    doc.querySelector<HTMLButtonElement>('[data-editor-tab="3"]')!.click();expect(doc.querySelector<HTMLButtonElement>('#publish-course')!.disabled).toBe(true);
+    doc.querySelector<HTMLButtonElement>('#hub-mine')!.click();await expect.poll(()=>doc.querySelector('[data-edit-draft]')?.textContent).toBe('編集');
+  });
+  it('places, moves, removes and undoes editor gimmicks using touch-compatible controls',async()=>{
+    const window=launch(),doc=window.document;doc.querySelector<HTMLButtonElement>('#create-course')!.click();doc.querySelector<HTMLButtonElement>('[data-editor-tab="2"]')!.click();
+    const tool=doc.querySelector<HTMLSelectElement>('#gimmick-tool')!;tool.value='warp';tool.dispatchEvent(new window.Event('change'));
+    for(const n of [2,7]){doc.querySelector<HTMLInputElement>('#gimmick-position')!.value=String(n);doc.querySelector<HTMLButtonElement>('#gimmick-apply')!.click();await new Promise(resolve=>setTimeout(resolve,0));}
+    expect(doc.querySelector('.selected-objects')?.textContent).toContain('↔ 2');doc.querySelector<HTMLButtonElement>('#gimmick-delete')!.click();await new Promise(resolve=>setTimeout(resolve,0));expect(doc.querySelector('.selected-objects')?.textContent).not.toContain('ワープ');
+    doc.querySelector<HTMLButtonElement>('#editor-undo')!.click();await new Promise(resolve=>setTimeout(resolve,0));expect(doc.querySelector('.selected-objects')?.textContent).toContain('↔ 2');
+  });
   it('embeds all executable code and CSS without module or network imports',()=>{
     expect(html).toContain('<style>');expect(html).toContain('<script>');
-    expect(html).not.toContain('twitter.com/intent');
+    // Sharing is available for user courses only; official results stay unchanged.
+    expect(html).toContain('custom-share');
     expect(html).not.toMatch(/<script[^>]+(?:src=|type="module")|<link[^>]+rel="(?:stylesheet|modulepreload)"|@import\s|from\s*["']three["']/);
     const icon=html.match(/<link rel="icon"[^>]*href="data:image\/svg\+xml,([^"]+)"/)![1];
     expect(decodeURIComponent(icon)).toBe(readFileSync(new URL('../public/favicon.svg',import.meta.url),'utf8'));

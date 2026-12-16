@@ -1,10 +1,12 @@
 import './style.css';
 import { GameScene } from './scene';
-import { initialState, jump, jumpDistance, type Choice, type GameState } from './game';
+import { initialState, jump, jumpDistance, type Choice, type GameState,type Stage } from './game';
 import { STAGES } from './stages';
 import { REGULAR_STAGE_COUNT } from './config';
 import { projectLayout } from './layout';
 import { freshSave, loadSave, persist, recordClear, unlocked, type StorageLike } from './save';
+import {CourseHub,type CoursePlay} from './community';
+import {escapeHtml} from './course-schema';
 
 const icon=(name:string):string=>{
   if(name==='lock'||name==='unlock')return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0${name==='lock'?'v3':''}M12 14v3"/></svg>`;
@@ -21,14 +23,15 @@ let storage:StorageLike;try {storage=window.localStorage;}catch {storage={getIte
 let save=loadSave(storage);let stage=STAGES[0];let state:GameState=initialState();let busy=false;let playing=false;let scene:GameScene|null=null;let audio:AudioContext|null=null;
 let plan:(Choice|null)[]=[];
 let planEdits:{turn:number;before:Choice|null}[]=[];
+let customPlay:CoursePlay|null=null;
 const app=document.querySelector<HTMLDivElement>('#app')!;
 app.innerHTML=`
   <header class="header"><button class="brand" id="home" aria-label="タイトルへ"><span>Jumping <span class="brand-light">Takashi</span></span></button>
   <nav aria-label="メニュー"><button id="stages">${icon('grid')}<span>ステージ選択</span></button><button id="help" aria-label="遊び方">${icon('help')}<span>遊び方</span></button><button id="settings" aria-label="設定">${icon('settings')}</button></nav></header>
   <main><div id="world" class="world title-world"></div>
-  <section id="title-screen" class="title-screen"><h1>Jumping Takashi</h1><div class="title-actions"><button id="start-over" class="primary title-menu-button" title="ステージ1から遊ぶ">最初から</button><button id="play" class="primary title-menu-button">続きから</button><button id="title-stages" class="primary title-menu-button"><span>ステージ<span class="title-stage-label">選択</span></span></button></div></section>
-  <section id="game-ui" hidden><div id="hud" class="hud"></div><div class="world-tools"><button class="stage-step" id="previous-stage" aria-label="前のステージ" title="前のステージ">‹</button><button class="stage-step" id="next-play-stage" aria-label="次のステージ" title="次のステージ">›</button><button id="camera" aria-label="視点をリセット" title="視点をリセット">${icon('focus')}</button></div><section id="stage-map" class="stage-map" aria-label="ステージの配置図"></section><section id="controls" class="controls"></section></section>
-  </main><footer id="footer"><button id="about">ABOUT THIS GAME</button></footer>
+  <section id="title-screen" class="title-screen"><h1>Jumping Takashi</h1><div class="title-actions"><button id="start-over" class="primary title-menu-button" title="ステージ1から遊ぶ">最初から</button><button id="play" class="primary title-menu-button">続きから</button><button id="title-stages" class="primary title-menu-button"><span>ステージ<span class="title-stage-label">選択</span></span></button></div><div class="course-title-actions"><button class="secondary" id="official-courses">公式コース</button><button class="secondary" id="create-course">コースをつくる</button><button class="secondary" id="community-courses">みんなのコース</button><button class="secondary" id="my-courses">マイコース</button></div></section>
+  <section id="course-hub" hidden></section><section id="game-ui" hidden><div id="hud" class="hud"></div><div class="world-tools"><button id="course-back" class="course-back" hidden>戻る</button><button class="stage-step" id="previous-stage" aria-label="前のステージ" title="前のステージ">‹</button><button class="stage-step" id="next-play-stage" aria-label="次のステージ" title="次のステージ">›</button><button id="camera" aria-label="視点をリセット" title="視点をリセット">${icon('focus')}</button></div><section id="stage-map" class="stage-map" aria-label="ステージの配置図"></section><section id="controls" class="controls"></section></section>
+  </main><footer id="footer"><button id="about">ABOUT THIS GAME</button><nav aria-label="規約とお問い合わせ"><a href="./privacy.html">プライバシーポリシー</a><a href="./terms.html">利用規約</a><a href="https://docs.google.com/forms/d/e/1FAIpQLScdje_hIKYSUIdS4H2OXE95MJBN-4AJRZF2_MDhBhHYu7XjFA/viewform" target="_blank" rel="noopener noreferrer">お問い合わせ</a></nav></footer>
   <dialog id="dialog"><div id="dialog-content"></div></dialog><div id="toast" class="toast" role="status"></div><div id="announcer" class="sr-only" aria-live="polite"></div>`;
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const dialog=$<HTMLDialogElement>('dialog');
@@ -40,6 +43,7 @@ function sound(kind:'jump'|'clear'|'fail'):void {
 }
 function fallback():void {if(!scene){$('world').innerHTML=`<div class="fallback"><span>3D表示を利用できないため、座標表示でプレイしています。</span><b>${state.position}</b><p>現在地 ${state.position} · ゴール ${stage.goal}</p></div>`;}}
 try {scene=new GameScene($('world'),save.settings);scene.setStage(stage,state);}catch(error) {scene?.dispose();scene=null;console.warn('3D表示を開始できないため座標表示に切り替えました。',error);fallback();}
+const courseHub=new CourseHub({root:$('course-hub'),storage,notice:toast,home:showHome,play:startCourse,show:editor=>{if(busy)return;closeDialog();playing=false;customPlay=null;$('title-screen').hidden=true;$('game-ui').hidden=true;$('footer').hidden=true;$('world').classList.remove('title-world');document.body.classList.remove('in-game');document.body.classList.add('course-mode');document.body.classList.toggle('course-browse',!editor);},preview:(previewStage,range)=>{scene?.setStage(previewStage,initialState(),range);if(!scene)$('world').innerHTML='<div class="fallback"><b>0</b><p>3D表示を利用できないため座標入力で配置できます。</p></div>';},pick:(callback,range)=>scene?.setEditorPick(callback,range)});
 function nextStageId():number {for(let i=1;i<=STAGES.length;i++)if(unlocked(save,i)&&!save.cleared.includes(i))return i;return STAGES.length;}
 function closeDialog():void {dialog.close();}
 function openDialog(title:string,content:string,extraClass=''):void {
@@ -48,7 +52,12 @@ function openDialog(title:string,content:string,extraClass=''):void {
 }
 function start(id:number):void {
   if(busy||!unlocked(save,id))return;
-  closeDialog();stage=STAGES[id-1];state=initialState();playing=true;
+  customPlay=null;beginStage(STAGES[id-1]);
+}
+function startCourse(context:CoursePlay):void {if(busy)return;customPlay=context;beginStage(context.stage);}
+function beginStage(next:Stage):void {
+  courseHub.close();document.body.classList.remove('course-mode','course-browse');
+  closeDialog();stage=next;state=initialState();playing=true;
   plan=stage.turns.map(()=>null);planEdits=[];
   $('title-screen').hidden=true;$('footer').hidden=true;$('game-ui').hidden=false;$('world').classList.remove('title-world');document.body.classList.add('in-game');
   scene?.setStage(stage,state);renderMap();render();
@@ -56,10 +65,12 @@ function start(id:number):void {
 function render():void {
   updateGoalLock();
   const remaining=stage.turns.length-state.turn;
-  $('hud').innerHTML=`<div class="stage-stat ${isExtra(stage.id)?'ex-stage':''}"><span class="stat-label">ステージ</span><b>${stageLabel(stage.id)}</b></div><div class="position-stat"><span class="stat-label">現在地</span><b>${state.position}</b></div><div class="goal-stat"><span class="stat-label">ゴールまで</span><b id="goal-distance">${stage.goal-state.position}<small>マス</small></b><span class="goal-coordinate">ゴール座標 ${stage.goal}</span></div><div><span class="stat-label">残り</span><b>${remaining}<small> 回</small></b></div>`;
+  $('hud').innerHTML=`<div class="stage-stat ${isExtra(stage.id)?'ex-stage':''}"><span class="stat-label">ステージ</span><b>${customPlay?(customPlay.kind==='test'?'テスト':'投稿'):stageLabel(stage.id)}</b></div><div class="position-stat"><span class="stat-label">現在地</span><b>${state.position}</b></div><div class="goal-stat"><span class="stat-label">ゴールまで</span><b id="goal-distance">${stage.goal-state.position}<small>マス</small></b><span class="goal-coordinate">ゴール座標 ${stage.goal}</span></div><div><span class="stat-label">残り</span><b>${remaining}<small> 回</small></b></div>`;
   $<HTMLButtonElement>('stages').disabled=busy;
   $<HTMLButtonElement>('previous-stage').disabled=busy||!unlocked(save,stage.id-1);
   $<HTMLButtonElement>('next-play-stage').disabled=busy||!unlocked(save,stage.id+1);
+  $('previous-stage').hidden=!!customPlay;$('next-play-stage').hidden=!!customPlay;
+  $('course-back').hidden=!customPlay;$<HTMLButtonElement>('course-back').disabled=busy;
   const planningTurn=plan.findIndex(choice=>choice===null);
   const ready=planningTurn===-1;
   const activeTurn=busy?state.turn:planningTurn;
@@ -97,14 +108,17 @@ async function fly():Promise<void> {
   const itinerary=plan.slice() as Choice[];
   $('dialog-content').innerHTML='';
   state=initialState();scene?.sync(state);busy=true;
-  save.attempts[stage.id]=(save.attempts[stage.id]??0)+1;store();render();
+  if(!customPlay){save.attempts[stage.id]=(save.attempts[stage.id]??0)+1;store();}render();
   try {
+    let ticket:string|null=null;
+    if(customPlay)try{ticket=await customPlay.start();}catch(error){toast(error instanceof Error?error.message:'通信を開始できませんでした。');}
     for(const choice of itinerary){
       if(state.status!=='playing')break;
       const next=jump(stage,state,choice);sound('jump');
       if(scene)await scene.animate(next.history.at(-1)!);else await new Promise(resolve=>setTimeout(resolve,150));
       state=next;scene?.sync(state);render();
     }
+    if(customPlay&&state.status!=='playing')try{await customPlay.finish(state,itinerary,ticket);}catch(error){toast(error instanceof Error?error.message:'記録を保存できませんでした。');}
   } finally {busy=false;render();}
   if(state.status!=='playing')showResult();
 }
@@ -116,7 +130,7 @@ function goBack():void {
   }else {const edit=planEdits.pop();if(!edit)return;plan[edit.turn]=edit.before;}
   state=initialState();scene?.sync(state);render();
 }
-function retry():void {if(!busy)start(stage.id);}
+function retry():void {if(busy)return;if(customPlay)startCourse(customPlay);else start(stage.id);}
 function resultMarkup():string {
   const clear=state.status==='clear';
   const canAdvance=stage.id<STAGES.length&&unlocked(save,stage.id+1);
@@ -126,6 +140,7 @@ function resultMarkup():string {
   return `<section class="result-panel"><header class="result-dialog-heading"><div><span class="result-stage">${isExtra(stage.id)?'':'STAGE '}${stageLabel(stage.id)}</span><h2 id="result-title">${clear?'STAGE CLEAR':'FAILED'}</h2></div>${close}</header>${clear?'':`<p class="result-reason">${state.reason}</p>`}<div class="flight-history" aria-label="今回のジャンプ距離">${state.history.map(h=>`<span class="route-chip">${signed(h.distance)}</span>`).join('<span>·</span>')}</div><p class="result-coordinate">着地 ${state.position} / ゴール ${stage.goal}</p>${advance}<div class="result-navigation"><button class="secondary" id="result-retry" title="${restartLabel}" aria-label="${restartLabel}">${restartLabel}</button><button class="secondary" id="result-stages">ステージ選択</button></div></section>`;
 }
 function showResult(announce=true):void {
+  if(customPlay){showCourseResult();return;}
   const clear=state.status==='clear';
   if(announce){if(clear){recordClear(save,stage.id);store();sound('clear');}else sound('fail');}
   render();
@@ -136,8 +151,17 @@ function showResult(announce=true):void {
   if(clear){$('next-stage').onclick=()=>stage.id<STAGES.length&&unlocked(save,stage.id+1)?start(stage.id+1):stageMenu();}
   $('result-retry').onclick=retry;$('result-stages').onclick=stageMenu;
 }
+function showCourseResult():void {
+  const context=customPlay;if(!context)return;const clear=state.status==='clear';
+  sound(clear?'clear':'fail');
+  $('dialog-content').innerHTML=`<section class="result-panel"><div class="result-stage">${escapeHtml(context.title)}</div><h2 id="result-title">${clear?'COURSE CLEAR':'FAILED'}</h2>${context.author?`<p>制作者：${escapeHtml(context.author)}</p>`:''}${clear?'':`<p class="result-reason">${state.reason}</p>`}<p class="result-coordinate">着地 ${state.position} / ゴール ${stage.goal}</p><div class="result-navigation"><button class="secondary" id="custom-retry">${clear?'リセット':'やり直す'}</button><button class="secondary" id="custom-back">${context.kind==='test'?'編集に戻る':'一覧に戻る'}</button></div>${clear&&context.kind==='published'?'<div class="result-navigation"><button class="secondary" id="custom-like">いいね</button><button class="secondary" id="custom-share">Xへ共有</button></div>':''}</section>`;
+  dialog.className='result-dialog';dialog.setAttribute('aria-labelledby','result-title');if(!dialog.open)dialog.showModal();
+  $('custom-retry').onclick=retry;$('custom-back').onclick=()=>{closeDialog();context.back();};
+  const like=$('custom-like');if(like)like.onclick=()=>{void context.like?.().catch(error=>toast(error instanceof Error?error.message:'いいねできませんでした。'));};
+  const share=$('custom-share');if(share)share.onclick=()=>context.share?.();
+}
 const STAGES_PER_PAGE=10;
-function stageMenu():void {stagePage(Math.floor(((playing?stage.id:nextStageId())-1)/STAGES_PER_PAGE));}
+function stageMenu():void {stagePage(Math.floor(((playing&&stage.id>0?stage.id:nextStageId())-1)/STAGES_PER_PAGE));}
 function stagePage(index:number):void {
   if(busy)return;
   const pages=Math.ceil(STAGES.length/STAGES_PER_PAGE);
@@ -181,7 +205,7 @@ function settings():void {
 }
 function about():void {openDialog('ABOUT Jumping Takashi',`<div class="about-copy"><p>参考：<a href="https://atcoder.jp/contests/abc240/tasks/abc240_c" target="_blank" rel="noopener noreferrer">AtCoder ABC240 C「Jumping Takahashi」</a>。本作は非公式で、AtCoderおよび関係者とは関係ありません。</p><p>問題文・入出力例・ロゴ・画像は使用していません。ステージ、キャラクター、デザイン、コードは独自制作です。</p></div>`);}
 function showHome():void {
-  if(busy)return;closeDialog();playing=false;state=initialState();stage=STAGES[0];scene?.setStage(stage,state);$('title-screen').hidden=false;$('footer').hidden=false;$('game-ui').hidden=true;$('world').classList.add('title-world');document.body.classList.remove('in-game');fallback();
+  if(busy)return;courseHub.close();customPlay=null;closeDialog();playing=false;state=initialState();stage=STAGES[0];scene?.setStage(stage,state);$('title-screen').hidden=false;$('footer').hidden=false;$('game-ui').hidden=true;$('world').classList.add('title-world');document.body.classList.remove('in-game','course-mode','course-browse');fallback();
 }
 $('play').onclick=()=>start(nextStageId());$('start-over').onclick=()=>start(1);$('title-stages').onclick=stageMenu;$('home').onclick=showHome;$('stages').onclick=stageMenu;$('help').onclick=help;$('settings').onclick=settings;$('about').onclick=about;$('camera').onclick=()=>scene?.resetCamera();
 $('previous-stage').onclick=()=>start(stage.id-1);
@@ -203,3 +227,5 @@ window.addEventListener('pagehide',()=>{scene?.dispose();void audio?.close();});
 window.addEventListener('resize',()=>{if(playing)renderMap();});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 showHome();
+
+$('official-courses').onclick=stageMenu;$('create-course').onclick=()=>courseHub.openEditor();$('community-courses').onclick=()=>{void courseHub.browse();};$('my-courses').onclick=()=>courseHub.openMine();$('course-back').onclick=()=>{if(!busy)customPlay?.back();};void courseHub.restore();

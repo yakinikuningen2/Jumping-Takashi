@@ -5,3 +5,6 @@ dist/
 artifacts/
 .npm-cache/
 .browser-qa/
+.env
+.env.*
+!.env.example

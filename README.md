@@ -1,6 +1,10 @@
 # Jumping Takashi
 
-各回の2〜4種類の距離から選び、指定された全ジャンプでゴールにぴったり着地する、ブラウザ用3D思考パズル。通常50ステージ＋EX 10ステージ、PC・スマートフォン対応。バックエンドは不要です。
+各回の2〜4種類の距離から選び、指定された全ジャンプでゴールにぴったり着地する、ブラウザ用3D思考パズル。通常50ステージ＋EX 10ステージ、PC・スマートフォン対応。公式コースとコース制作はオフラインで動作し、ユーザーコースの公開機能にSupabaseを利用します。
+
+コースエディター・複数下書き・テストプレイ・投稿・一覧・マイコースを追加しました。SupabaseのSQL適用、Googleログイン、投稿API公開、Vercel環境変数の設定は **[日本語セットアップ手順](SUPABASE_SETUP.md)** を参照してください。提供されたURL・公開キーは現在の `.env.local` に設定済みです。所有者アカウントでのサーバー設定・再デプロイはまだ必要です。
+
+プライバシーポリシーと利用規約は `public/privacy.html` と `public/terms.html` にあります。両ページとタイトル画面からお問い合わせフォームを開けます。ビルド時にVercelの `dist/` と単体HTMLの隣にも出力します。
 
 ## 起動
 
@@ -21,6 +25,7 @@ Viteでの開発時は、表示されたローカルURLをブラウザで開い�
 
 ```sh
 npm test       # 全ステージの解の存在・ルール・保存の検証
+npm run verify:stages # 別実装の全探索＋本体での再実行。結果JSONを出力
 npm run build # TypeScript strict チェックと静的ファイル生成
 npm run preview
 ```
@@ -29,11 +34,11 @@ npm run preview
 
 ## Vercel
 
-このフォルダーをGitリポジトリとしてVercelにインポート。Framework Preset は Vite、Build Command は `npm run build`、Output Directory は `dist`。`vercel.json` に設定済みです。環境変数やサーバーは不要です。
+このフォルダーをGitリポジトリとしてVercelにインポート。Framework Preset は Vite、Build Command は `npm run build`、Output Directory は `dist`。`vercel.json` に設定済みです。公式コース・ローカル制作は環境変数なしでも動作します。投稿機能には `VITE_SUPABASE_URL` と `VITE_SUPABASE_PUBLISHABLE_KEY`、Supabase側のSQL・Auth・Edge Functionの設定が必要です。
 
 ## OGP
 
-公開URLは `https://jumping-takashi.vercel.app/` に設定済みです。`index.html` と単体HTMLに、OGP・Xの大きな画像カード・正規URLを静的に出力します。共有画像は `public/ogp.png`（1200×630）で、人間と旗のゲームアイコンを使い、正解ルートや選択肢を載せません。ゲーム内に共有ボタンは追加しません。
+公開URLは `https://jumping-takashi.vercel.app/` に設定済みです。`index.html` と単体HTMLに、OGP・Xの大きな画像カード・正規URLを静的に出力します。共有画像は `public/ogp.png`（1200×630）で、人間と旗のゲームアイコンを使い、正解ルートや選択肢を載せません。公式コースには共有ボタンを追加せず、今回の要望によりユーザーコースの投稿後・クリア後にだけ、正解を含まない固有URLの共有を用意しています。
 
 Vercelの本番ドメインが環境変数で渡される場合は、そのURLを使用します。別の公開先に変更する場合は、ビルド時の `SITE_URL` で上書きできます。独自のサブディレクトリにも対応します。URLの決定はビルド時に行い、クローラー側のJavaScript実行は不要です。[OGP仕様](https://ogp.me/)・[Vercelのシステム環境変数](https://vercel.com/docs/environment-variables/system-environment-variables)を参照。
 

@@ -1,0 +1,6 @@
+project_id = "jumping-takashi"
+
+[functions.course-api]
+verify_jwt = false
+# Authentication is checked inside the handler using Auth.getUser(). This also
+# permits public course browsing with the new publishable (non-JWT) API keys.

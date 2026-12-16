@@ -48,7 +48,7 @@ describe('static social previews',()=>{
     for(const html of [source,standalone]){
       expect(html).toContain('property="og:title" content="Jumping Takashi"');
       expect(html).toContain('name="twitter:card" content="summary_large_image"');
-      expect(html).not.toContain('twitter.com/intent');
+      expect(html.match(/<head>[\s\S]*?<\/head>/)?.[0]).not.toContain('twitter.com/intent');
     }
   });
   it('ships a 1200 by 630 PNG instead of a data URI or SVG social image',()=>{

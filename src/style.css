@@ -23,6 +23,7 @@ h1{font-size:clamp(30px,3.5vw,54px);font-weight:800;letter-spacing:-2px;line-hei
 .start-button{width:240px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 5px 0 #cbddcc}.start-button>span{font-size:10px;letter-spacing:2px;color:var(--green)}
 .title-details{display:flex;align-items:center;gap:10px;font-size:10px;letter-spacing:.4px;color:#729181;margin-top:23px;white-space:nowrap}.title-details i{width:3px;height:3px;border-radius:50%;background:#98b8a5}
 footer{height:100%;margin:0 4%;border-top:1px solid #d1e5d8;display:flex;align-items:center;justify-content:space-between;font-size:10px;letter-spacing:.6px;color:#79968a;min-width:0}footer button{font-size:10px;letter-spacing:1px;background:none;color:#668778}
+footer nav{display:flex;align-items:center;gap:clamp(8px,2vw,20px);min-width:0}footer nav a{font-size:10px;letter-spacing:0;white-space:nowrap}
 
 .in-game main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:8px;padding:0 4% 12px;height:100%;min-height:0}
 #game-ui{display:contents}.in-game .world{grid-column:1;grid-row:3;position:relative;inset:auto;align-self:stretch}

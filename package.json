@@ -5,16 +5,19 @@
   "type": "module",
   "scripts": {
     "ogp": "node scripts/build-ogp.mjs",
+    "verify:stages": "node scripts/verify-stages.mjs",
     "dev": "vite --configLoader native --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build --configLoader native && node scripts/build-standalone.mjs",
+    "build": "node scripts/sync-edge.mjs && tsc --noEmit && tsc -p supabase/functions/tsconfig.check.json && vite build --configLoader native && node scripts/build-standalone.mjs",
     "preview": "vite preview --configLoader native --host 127.0.0.1",
-    "test": "node scripts/build-standalone.mjs && vitest run --configLoader native",
+    "test": "node scripts/sync-edge.mjs && node scripts/build-standalone.mjs && vitest run --configLoader native",
     "test:watch": "node scripts/build-standalone.mjs && vitest --configLoader native"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "three": "^0.180.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@resvg/resvg-js": "^2.6.2",
     "@types/three": "^0.180.0",
     "happy-dom": "^21.0.4",

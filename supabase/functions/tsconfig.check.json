@@ -1,0 +1,1 @@
+{"extends":"../../tsconfig.json","compilerOptions":{"paths":{"npm:@supabase/supabase-js@2.120.0":["../../node_modules/@supabase/supabase-js/dist/index.d.mts"]}},"include":["deno.d.ts","_shared/**/*.ts","course-api/**/*.ts"]}
