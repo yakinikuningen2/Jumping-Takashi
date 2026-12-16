@@ -48,17 +48,26 @@ export class CommunityApi {
   private async auth():Promise<SupabaseClient>{
     if(!this.config)throw Error('公開コース機能は準備中です。');
     if(!this.initializing)this.initializing=(async()=>{const {createClient}=await import('@supabase/supabase-js');const c=createClient(this.config!.url,this.config!.key,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:false,detectSessionInUrl:true}});this.client=c;
-      c.auth.onAuthStateChange((_event,session)=>{const previous=this.user?.id;this.user=session?{id:session.user.id,name:String(session.user.user_metadata.display_name??'プレイヤー').slice(0,24)}:null;if(previous!==this.user?.id)this.cache.clear();queueMicrotask(()=>this.onChange());});
-      const {data:{session}}=await c.auth.getSession();if(session)this.user={id:session.user.id,name:String(session.user.user_metadata.display_name??'プレイヤー').slice(0,24)};return c;})();
+      c.auth.onAuthStateChange((_event,session)=>{const previous=this.user;this.user=session?(previous?.id===session.user.id?previous:{id:session.user.id,name:String(session.user.user_metadata.display_name??'プレイヤー').slice(0,24)}):null;if(previous?.id!==this.user?.id)this.cache.clear();queueMicrotask(()=>this.onChange());});
+      return c;})().catch(error=>{this.initializing=null;this.client=null;throw error;});
     return this.initializing;
   }
-  async account():Promise<void>{await this.auth();if(this.user){const profile=await this.request<{name:string;isAdmin:boolean}>('account');this.user={...this.user,...profile};this.onChange();}}
+  private async readSession(client:SupabaseClient){
+    // getSession reads persisted storage and refreshes near expiry even when
+    // autoRefreshToken is false. Surface network errors instead of treating
+    // them as an intentional sign-out; the SDK owns token rotation/storage.
+    const {data:{session},error}=await client.auth.getSession();
+    if(error)throw Error('ログイン状態を確認できませんでした。通信状況を確認し、必要に応じて再ログインしてください。');
+    if(session&&this.user?.id!==session.user.id){this.user={id:session.user.id,name:String(session.user.user_metadata.display_name??'プレイヤー').slice(0,24)};this.onChange();}
+    return session;
+  }
+  async account():Promise<void>{const client=await this.auth();const session=await this.readSession(client);if(session&&this.user){const profile=await this.request<{name:string;isAdmin:boolean}>('account');this.user={...this.user,...profile};this.onChange();}}
   async login():Promise<void>{const client=await this.auth();if(location.protocol==='file:')throw Error('ログインは公開サイトまたは開発サーバーで利用してください。');const url=new URL(location.href);url.hash='';url.searchParams.set('account','1');const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:url.href}});if(error)throw Error('Googleログインを開始できませんでした。');}
-  async logout():Promise<void>{await this.client?.auth.signOut();this.user=null;this.onChange();}
+  async logout():Promise<void>{const {error}=await (await this.auth()).auth.signOut();if(error)throw Error('ログアウトできませんでした。通信状況を確認してください。');this.user=null;this.onChange();}
   async request<T>(action:string,body:Record<string,unknown>={}):Promise<T>{
     if(!this.config)throw Error('公開コース機能は準備中です。制作・下書き・テストプレイは利用できます。');
     // No client, anonymous auth, refresh timer or remote session check at game startup.
-    const session=this.client?(await this.client.auth.getSession()).data.session:null,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+    const session=this.client?await this.readSession(this.client):null,controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
     try{
       const response=await fetch(this.config.url+'/functions/v1/course-api',{method:'POST',headers:{'Content-Type':'application/json',apikey:this.config.key,...(session?{Authorization:'Bearer '+session.access_token}:{})},body:JSON.stringify({action,visitor:this.visitor,...body}),signal:controller.signal});
       const result=await response.json() as {error?:string};if(!response.ok)throw Error(result.error||'操作できませんでした。時間をおいて再度お試しください。');return result as T;
