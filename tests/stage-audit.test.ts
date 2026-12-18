@@ -11,7 +11,7 @@ describe('independent audit of every authored stage',()=>{
     expect(solverPlan).not.toBeNull();expect(independent).toContainEqual(solverPlan);
     for(const plan of independent){
       const end=plan.reduce((state,choice)=>jump(stage,state,choice),initialState());
-      expect(end.status).toBe('clear');expect(end.position).toBe(stage.goal);
+      expect(end.status).toBe('clear');expect(end.position).toBe(stage.dynamic?stage.dynamic.goal[end.turn%stage.dynamic.goal.length]:stage.goal);
       expect(end.turn).toBe(stage.turns.length);expect(end.history).toHaveLength(stage.turns.length);
       if(stage.key!==null)expect(end.hasKey).toBe(true);
     }

@@ -26,6 +26,15 @@ export function stageLayout(stage:Stage):readonly LayoutEntry[] {
     add(to,'warp',`↔${from}`,`ワープ ↔ ${from}マス目`);
   }
   if(stage.key!==null)add(stage.key,'key','鍵');
+  if(stage.dynamic){
+    for(const p of stage.dynamic.goal)add(p,'goal','動ゴール','ゴールが移動する位置',stage.key!==null);
+    for(const p of stage.dynamic.collapsing)add(p,'start','崩れる','一度着地すると崩れる足場');
+    stage.dynamic.platforms.forEach((cell,i)=>{for(const p of new Set(cell.positions))add(p,'start',`足場${i+1}`,`足場${i+1}が移動する位置`);});
+    stage.dynamic.hazards.forEach((cell,i)=>{for(const p of new Set(cell.positions))add(p,'hazard',`障害${i+1}`,`障害物${i+1}が移動する位置`);});
+    for(const [p,id] of Object.entries(stage.dynamic.switches))add(Number(p),'warp',`SW ${id}`,`スイッチ ${id}`);
+    for(const p of Object.keys(stage.dynamic.nextChoices))add(Number(p),'spring','選択変更','次のジャンプの選択肢が変わる');
+    for(const [i,c] of stage.dynamic.companions.entries()){add(c.start,'start',`人${i+2}`,`連動キャラクター${i+2}の開始位置`);add(c.goal,'goal',`人${i+2}ゴール`,`連動キャラクター${i+2}のゴール`);}
+  }
   return [...entries].sort(([a],[b])=>a-b).map(([position,items])=>({position,items:[...items.values()]}));
 }
 

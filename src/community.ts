@@ -1,5 +1,6 @@
 import './community.css';
 import {analyzeCourse,courseFingerprint,courseStage,escapeHtml,type CourseData} from './course-schema';
+import type {DynamicRules} from './dynamic';
 import {CourseEditor,DraftStore,GIMMICK_TOOLS,moveGimmicks,removeGimmicks,type CourseDraft,type GimmickTool} from './course-drafts';
 import {CommunityApi,courseShareText,courseUrl,type OnlineCourse,type CourseQuery,type CourseSort} from './community-api';
 import {courseThumbnail} from './course-thumbnail';
@@ -39,7 +40,7 @@ export class CourseHub {
   private change(fn:(course:CourseData)=>void):void {if(!this.editor)return;this.editor.edit(fn);this.message='';this.renderEditor();}
   private renderEditor(preview=true):void {
     if(!this.editor)return;const model=this.editor,data=model.draft.data;
-    this.shell('コースをつくる',`<div class="editor-tabs" role="tablist">${['コース','ジャンプ','配置','投稿'].map((label,index)=>`<button role="tab" aria-selected="${this.tab===index}" data-editor-tab="${index}">${label}</button>`).join('')}</div><div id="editor-body" class="editor-body"></div><div class="editor-actions"><button class="secondary" id="editor-undo" ${model.canUndo?'':'disabled'}>元に戻す</button><button class="secondary" id="draft-save">下書き保存</button><button class="primary" id="test-course">テストプレイ</button></div>`,true);
+    this.shell('コースをつくる',`<div class="editor-tabs" role="tablist">${['コース','ジャンプ','配置','投稿','動く'].map((label,index)=>`<button role="tab" aria-selected="${this.tab===index}" data-editor-tab="${index}">${label}</button>`).join('')}</div><div id="editor-body" class="editor-body"></div><div class="editor-actions"><button class="secondary" id="editor-undo" ${model.canUndo?'':'disabled'}>元に戻す</button><button class="secondary" id="draft-save">下書き保存</button><button class="primary" id="test-course">テストプレイ</button></div>`,true);
     this.root.querySelectorAll<HTMLButtonElement>('[data-editor-tab]').forEach(button=>button.onclick=()=>{this.tab=Number(button.dataset.editorTab);this.message='';this.renderEditor(false);});
     const body=this.el('editor-body');
     body.dataset.tab=String(this.tab);
@@ -63,6 +64,25 @@ export class CourseHub {
       this.action('gimmick-apply',()=>this.coordinate(Number(this.el<HTMLInputElement>('gimmick-position').value)));
       this.action('gimmick-move',()=>{this.moveFrom=this.position;this.renderEditor(false);});
       this.action('gimmick-delete',()=>this.change(c=>removeGimmicks(c,this.position)));
+    }else if(this.tab===4){
+      body.innerHTML=`<div class="editor-two"><label>仕掛け<select id="dynamic-kind"><option value="collapse">崩れる足場</option><option value="platform">動く・消える足場</option><option value="hazard">動く障害物・トゲ</option><option value="switch">スイッチ</option><option value="goal">動くゴール</option><option value="choices">次の選択肢</option><option value="companion">連動キャラクター</option></select></label><label>座標<input id="dynamic-position" type="number" value="${this.position}"></label></div><label>座標・選択肢の順序（カンマ区切り）<input id="dynamic-values" value="${this.position}"></label><div class="editor-two"><label>有効の周期（1/0）<input id="dynamic-active" value="1"></label><label>連動ID<input id="dynamic-id" maxlength="16" value=""></label></div><div class="object-actions"><button class="primary" id="dynamic-add">追加・設定</button><button class="secondary" id="dynamic-remove">座標の仕掛けを削除</button><button class="secondary" id="dynamic-clear">すべて削除</button></div><p>座標は3D画面でも選択できます。</p>`;
+      this.action('dynamic-add',()=>{
+        const kind=this.el<HTMLSelectElement>('dynamic-kind').value,p=Number(this.el<HTMLInputElement>('dynamic-position').value),raw=this.el<HTMLInputElement>('dynamic-values').value.split(',').map(v=>v.trim()),values=raw.map(Number),activeRaw=this.el<HTMLInputElement>('dynamic-active').value.split(',').map(v=>v.trim()),id=this.el<HTMLInputElement>('dynamic-id').value.trim();
+        if(raw.some(v=>!v||!Number.isSafeInteger(Number(v)))||activeRaw.some(v=>v!=='0'&&v!=='1'))throw Error('数値と周期を確認してください。');
+        this.change(c=>{
+          const d:DynamicRules=structuredClone(c.dynamic??{collapsing:[],platforms:[],hazards:[],switches:{},goal:[c.goal],nextChoices:{},companions:[]});
+          const next={...d,collapsing:[...d.collapsing],platforms:[...d.platforms],hazards:[...d.hazards],switches:{...d.switches},goal:[...d.goal],nextChoices:{...d.nextChoices},companions:[...d.companions]};
+          if(kind==='collapse')next.collapsing.push(p);
+          if(kind==='platform'||kind==='hazard'){const cell={positions:values,active:activeRaw.map(v=>v==='1'),...(id?{switchId:id}:{})};(kind==='platform'?next.platforms:next.hazards).push(cell);}
+          if(kind==='switch')next.switches[p]=id;
+          if(kind==='goal')next.goal=values;
+          if(kind==='choices')next.nextChoices[p]=values;
+          if(kind==='companion')next.companions.push({start:p,goal:values[0]});
+          c.schemaVersion=2;c.dynamic=next;
+        });
+      });
+      this.action('dynamic-remove',()=>{const position=Number(this.el<HTMLInputElement>('dynamic-position').value);this.change(c=>{const d=c.dynamic;if(!d)return;const switches={...d.switches},nextChoices={...d.nextChoices};delete switches[position];delete nextChoices[position];c.dynamic={...d,collapsing:d.collapsing.filter(x=>x!==position),platforms:d.platforms.filter(x=>!x.positions.includes(position)),hazards:d.hazards.filter(x=>!x.positions.includes(position)),switches,nextChoices,companions:d.companions.filter(x=>x.start!==position)};});});
+      this.action('dynamic-clear',()=>this.change(c=>{c.schemaVersion=1;delete c.dynamic;}));
     }else{
       body.innerHTML=`<div class="publish-summary"><img src="${courseThumbnail(data)}" alt="コースの配置"><p>${model.cleared?'テストプレイ：クリア済み':'投稿する前にテストプレイでクリアしてください。'}</p><p>${model.draft.sourceId?'更新は新しいバージョンとして公開します。':''}</p><button class="secondary" id="analyze-course">クリア可能性を確認</button><button class="primary" id="publish-course" ${model.cleared&&!this.pending?'':'disabled'}>投稿する</button></div>`;
       this.action('analyze-course',()=>{const analysis=analyzeCourse(data);this.message=analysis.solvable?'クリア可能な組み合わせがあります。':analysis.error;this.renderEditor(false);});
@@ -77,6 +97,7 @@ export class CourseHub {
   coordinate(position:number):void {
     if(this.view!=='editor'||!this.editor)return;const data=this.editor.draft.data;if(!Number.isInteger(position)||position<data.min||position>data.max)return;
     this.position=position;
+    if(this.tab===4){this.renderEditor(false);return;}
     try{
       if(this.moveFrom!==null){const from=this.moveFrom;this.moveFrom=null;this.change(c=>moveGimmicks(c,from,position));return;}
       if(this.tool==='select'){this.tab=2;this.renderEditor(false);return;}

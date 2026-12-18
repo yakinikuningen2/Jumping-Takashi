@@ -12,6 +12,7 @@ beforeAll(async()=>{
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
  grant usage on schema auth to anon,authenticated,service_role;grant execute on function auth.uid() to anon,authenticated,service_role;`);
  await db.exec(readFileSync(new URL('../supabase/migrations/202612060001_community_courses.sql',import.meta.url),'utf8'));
+ await db.exec(readFileSync(new URL('../supabase/migrations/202612180001_dynamic_courses.sql',import.meta.url),'utf8'));
  await db.query('insert into auth.users(id) values($1),($2)',[owner,other]);await db.query('insert into public.community_profiles(user_id,username) values($1,$2),($3,$4)',[owner,'Creator',other,'Visitor']);
  courseId=await scalar<string>('select community_publish_data($1,$2,null)',[owner,newCourse()]);
 },30000);
@@ -21,6 +22,13 @@ describe('real PostgreSQL migration, grants and RLS',()=>{
   expect(await scalar('select course_json_valid($1)',[newCourse()])).toBe(true);
   const samples=[null,{}, {...newCourse(),name:null},{...newCourse(),min:'0'},{...newCourse(),schemaVersion:'1'},{...newCourse(),turns:[[1,'2'],[2,3]]},{...newCourse(),warps:{1:3,3:4}},{...newCourse(),key:'2'},{...newCourse(),springs:{'01':{kind:'add',value:3}}}];
   for(const sample of samples)expect(await scalar('select course_json_valid($1)',[sample])).toBe(false);
+ });
+ it('validates dynamic version 2 and stores the version alongside the course',async()=>{
+  const course={...newCourse(),schemaVersion:2,name:'Dynamic SQL',dynamic:{collapsing:[2],platforms:[],hazards:[],switches:{},goal:[9],nextChoices:{},companions:[]}};
+  expect(await scalar('select course_json_valid($1)',[course])).toBe(true);
+  expect(await scalar('select course_json_valid($1)',[{...course,dynamic:{...course.dynamic,goal:[]}}])).toBe(false);
+  const id=await scalar<string>('select community_publish_data($1,$2,null)',[owner,course]);expect(await scalar('select schema_version from course_versions where course_id=$1',[id])).toBe(2);
+  await db.query('delete from course_versions where course_id=$1',[id]);await db.query('delete from courses where id=$1',[id]);
  });
  it('allows public read but no direct writes, counter changes or service RPCs',async()=>{
   expect((await asRole('anon',null,'select * from courses')).rows).toHaveLength(1);

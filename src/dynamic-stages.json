@@ -1,0 +1,3115 @@
+[
+  {
+    "id": 61,
+    "name": "一度きりの帰路",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        4,
+        3
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        5,
+        1
+      ]
+    ],
+    "goal": 8,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [
+        3
+      ],
+      "platforms": [],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        8
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 62,
+    "name": "片道の折り返し",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        -3,
+        4
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        2,
+        -2
+      ]
+    ],
+    "goal": 7,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [
+        4
+      ],
+      "platforms": [],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        7
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 63,
+    "name": "はずむ片道",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        2,
+        5
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        1,
+        6
+      ]
+    ],
+    "goal": 9,
+    "hazards": [],
+    "springs": {
+      "5": {
+        "kind": "add",
+        "value": 2
+      }
+    },
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [
+        9
+      ],
+      "platforms": [],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        9
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 64,
+    "name": "橋を渡るワープ",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        3,
+        5
+      ],
+      [
+        -4,
+        6
+      ],
+      [
+        3,
+        -3
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        -2,
+        5
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "goal": -2,
+    "hazards": [],
+    "springs": {},
+    "warps": {
+      "1": -4
+    },
+    "key": null,
+    "dynamic": {
+      "collapsing": [
+        -2
+      ],
+      "platforms": [],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        -2
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 65,
+    "name": "鍵のある帰路",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        2,
+        1
+      ],
+      [
+        -3,
+        2
+      ],
+      [
+        5,
+        -5
+      ],
+      [
+        -2,
+        5
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        -4,
+        5
+      ],
+      [
+        -5,
+        6
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "goal": 22,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": 2,
+    "dynamic": {
+      "collapsing": [
+        19
+      ],
+      "platforms": [],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        22
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 66,
+    "name": "開く時間",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        2,
+        -2
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        -5,
+        1
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        5
+      ]
+    ],
+    "goal": 7,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [
+        {
+          "positions": [
+            5
+          ],
+          "active": [
+            false,
+            false,
+            false,
+            false,
+            true
+          ]
+        }
+      ],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        7
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 67,
+    "name": "閉じる帰り道",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        4,
+        -4
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        -2,
+        5
+      ],
+      [
+        -1,
+        4
+      ]
+    ],
+    "goal": 11,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [
+        11
+      ],
+      "platforms": [
+        {
+          "positions": [
+            7
+          ],
+          "active": [
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ]
+        }
+      ],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        11
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 68,
+    "name": "時刻を跳び越すばね",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        5,
+        6
+      ],
+      [
+        -1,
+        5
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        4,
+        -4
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        -5,
+        2
+      ],
+      [
+        4,
+        3
+      ]
+    ],
+    "goal": 20,
+    "hazards": [],
+    "springs": {
+      "12": {
+        "kind": "add",
+        "value": 2
+      }
+    },
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [
+        {
+          "positions": [
+            10
+          ],
+          "active": [
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false
+          ]
+        }
+      ],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        20
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 69,
+    "name": "閉門前の転送",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        4,
+        1
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        -4
+      ],
+      [
+        -4,
+        2
+      ],
+      [
+        -1,
+        3
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        3,
+        -3
+      ]
+    ],
+    "goal": 25,
+    "hazards": [],
+    "springs": {},
+    "warps": {
+      "4": 10
+    },
+    "key": null,
+    "dynamic": {
+      "collapsing": [
+        16
+      ],
+      "platforms": [
+        {
+          "positions": [
+            17
+          ],
+          "active": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ]
+        }
+      ],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        25
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 70,
+    "name": "開門と鍵",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        4,
+        2
+      ],
+      [
+        5,
+        -5
+      ],
+      [
+        -1,
+        5
+      ],
+      [
+        -3,
+        4
+      ],
+      [
+        3,
+        -3
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        5,
+        1
+      ]
+    ],
+    "goal": 16,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": 9,
+    "dynamic": {
+      "collapsing": [
+        4
+      ],
+      "platforms": [
+        {
+          "positions": [
+            2
+          ],
+          "active": [
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ]
+        }
+      ],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        16
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 71,
+    "name": "足場との待ち合わせ",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        4,
+        6
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        -4
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        -4,
+        1
+      ]
+    ],
+    "goal": 9,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [
+        {
+          "positions": [
+            4,
+            7
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        9
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 72,
+    "name": "移る足場と扉",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        -4,
+        1
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    "goal": 11,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [
+        {
+          "positions": [
+            8,
+            6,
+            7
+          ],
+          "active": [
+            true
+          ]
+        },
+        {
+          "positions": [
+            3
+          ],
+          "active": [
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ]
+        }
+      ],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        11
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 73,
+    "name": "動く足場を一度だけ",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        3,
+        2
+      ],
+      [
+        -5,
+        3
+      ],
+      [
+        -1,
+        4
+      ],
+      [
+        5,
+        -5
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        -5,
+        4
+      ],
+      [
+        1,
+        5
+      ]
+    ],
+    "goal": 10,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [
+        10
+      ],
+      "platforms": [
+        {
+          "positions": [
+            3,
+            2,
+            -1
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        10
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 74,
+    "name": "橋まで倍に",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        -5,
+        6
+      ],
+      [
+        5,
+        -5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        -3,
+        2
+      ]
+    ],
+    "goal": 74,
+    "hazards": [],
+    "springs": {
+      "6": {
+        "kind": "multiply",
+        "value": 4
+      }
+    },
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [
+        {
+          "positions": [
+            63,
+            66,
+            67,
+            65
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        74
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 75,
+    "name": "乗り換える時刻",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        -3,
+        6
+      ],
+      [
+        5,
+        -5
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        4,
+        6
+      ]
+    ],
+    "goal": 26,
+    "hazards": [],
+    "springs": {},
+    "warps": {
+      "7": 4
+    },
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [
+        {
+          "positions": [
+            11,
+            8,
+            7
+          ],
+          "active": [
+            true
+          ]
+        },
+        {
+          "positions": [
+            14
+          ],
+          "active": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true
+          ]
+        }
+      ],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        26
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 76,
+    "name": "横切る危険",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        2,
+        -2
+      ],
+      [
+        4,
+        -4
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        -1,
+        5
+      ],
+      [
+        2,
+        -2
+      ]
+    ],
+    "goal": 8,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [],
+      "hazards": [
+        {
+          "positions": [
+            9,
+            -3,
+            -1,
+            8,
+            6
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "switches": {},
+      "goal": [
+        8
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 77,
+    "name": "開く先の危険",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        -4,
+        1
+      ],
+      [
+        -5,
+        4
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        -2,
+        3
+      ],
+      [
+        -3,
+        4
+      ]
+    ],
+    "goal": 5,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [
+        {
+          "positions": [
+            -4
+          ],
+          "active": [
+            false,
+            true,
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      ],
+      "hazards": [
+        {
+          "positions": [
+            6,
+            1,
+            -3,
+            6,
+            6,
+            7
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "switches": {},
+      "goal": [
+        5
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 78,
+    "name": "橋と壁のすれ違い",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        2,
+        -2
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        1,
+        -1
+      ]
+    ],
+    "goal": 10,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [
+        {
+          "positions": [
+            9,
+            6,
+            12
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "hazards": [
+        {
+          "positions": [
+            9,
+            -5,
+            2,
+            1,
+            2,
+            7,
+            12
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "switches": {},
+      "goal": [
+        10
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 79,
+    "name": "危険の裏側",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        3,
+        4
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        5,
+        -5
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        -1,
+        4
+      ]
+    ],
+    "goal": 24,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [
+        16
+      ],
+      "platforms": [],
+      "hazards": [
+        {
+          "positions": [
+            21,
+            6,
+            6,
+            8,
+            7,
+            18,
+            21,
+            24
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "switches": {},
+      "goal": [
+        24
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 80,
+    "name": "はずむ橋と動く壁",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        -5,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        -3,
+        1
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        4,
+        2
+      ]
+    ],
+    "goal": 25,
+    "hazards": [],
+    "springs": {
+      "1": {
+        "kind": "add",
+        "value": 2
+      }
+    },
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [
+        {
+          "positions": [
+            17,
+            18
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "hazards": [
+        {
+          "positions": [
+            22,
+            4,
+            6,
+            5,
+            10,
+            20,
+            20,
+            22
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "switches": {},
+      "goal": [
+        25
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 81,
+    "name": "トゲの休み時間",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        1,
+        4
+      ],
+      [
+        5,
+        -5
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "goal": 8,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [],
+      "hazards": [
+        {
+          "positions": [
+            -4
+          ],
+          "active": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ]
+        }
+      ],
+      "switches": {},
+      "goal": [
+        8
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 82,
+    "name": "崩れる周期",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        -2,
+        4
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        -2,
+        4
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        -5,
+        2
+      ],
+      [
+        -1,
+        5
+      ]
+    ],
+    "goal": 2,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [
+        2
+      ],
+      "platforms": [],
+      "hazards": [
+        {
+          "positions": [
+            4
+          ],
+          "active": [
+            false,
+            true,
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      ],
+      "switches": {},
+      "goal": [
+        2
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 83,
+    "name": "足場とトゲの位相",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        3,
+        6
+      ],
+      [
+        -1,
+        3
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        -1,
+        3
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        1,
+        6
+      ]
+    ],
+    "goal": 21,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [
+        {
+          "positions": [
+            3,
+            6,
+            7
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "hazards": [
+        {
+          "positions": [
+            17
+          ],
+          "active": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false
+          ]
+        }
+      ],
+      "switches": {},
+      "goal": [
+        21
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 84,
+    "name": "動く壁と明滅",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        -3
+      ],
+      [
+        -1,
+        5
+      ],
+      [
+        4,
+        -4
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -5,
+        3
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "goal": 23,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [],
+      "hazards": [
+        {
+          "positions": [
+            19
+          ],
+          "active": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "positions": [
+            22,
+            2,
+            7,
+            10,
+            12,
+            13,
+            20,
+            21
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "switches": {},
+      "goal": [
+        23
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 85,
+    "name": "鍵を持って開門",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        -1,
+        6
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        -4,
+        6
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        -1,
+        5
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "goal": 12,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": 3,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [
+        {
+          "positions": [
+            1
+          ],
+          "active": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false
+          ]
+        }
+      ],
+      "hazards": [
+        {
+          "positions": [
+            4
+          ],
+          "active": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false
+          ]
+        }
+      ],
+      "switches": {},
+      "goal": [
+        12
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 86,
+    "name": "先に押すスイッチ",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        5,
+        1
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        5
+      ]
+    ],
+    "goal": 18,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [],
+      "hazards": [
+        {
+          "positions": [
+            13
+          ],
+          "active": [
+            true
+          ],
+          "switchId": "A"
+        }
+      ],
+      "switches": {
+        "7": "A"
+      },
+      "goal": [
+        18
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 87,
+    "name": "切り替える明滅",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        3,
+        -3
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        -4,
+        1
+      ],
+      [
+        -2,
+        4
+      ],
+      [
+        1,
+        -1
+      ]
+    ],
+    "goal": 4,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [],
+      "hazards": [
+        {
+          "positions": [
+            5
+          ],
+          "active": [
+            true
+          ],
+          "switchId": "A"
+        },
+        {
+          "positions": [
+            -2
+          ],
+          "active": [
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ]
+        }
+      ],
+      "switches": {
+        "6": "A"
+      },
+      "goal": [
+        4
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 88,
+    "name": "動く橋の開門",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        3,
+        2
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        -3,
+        4
+      ]
+    ],
+    "goal": 11,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [
+        {
+          "positions": [
+            4
+          ],
+          "active": [
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        {
+          "positions": [
+            14,
+            11,
+            17
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "hazards": [
+        {
+          "positions": [
+            1
+          ],
+          "active": [
+            true
+          ],
+          "switchId": "A"
+        }
+      ],
+      "switches": {
+        "3": "A"
+      },
+      "goal": [
+        11
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 89,
+    "name": "はずむ片道の切り替え",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        -3,
+        5
+      ],
+      [
+        -4,
+        6
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    "goal": 14,
+    "hazards": [],
+    "springs": {
+      "1": {
+        "kind": "add",
+        "value": 5
+      }
+    },
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [
+        14
+      ],
+      "platforms": [],
+      "hazards": [
+        {
+          "positions": [
+            14
+          ],
+          "active": [
+            true
+          ],
+          "switchId": "A"
+        }
+      ],
+      "switches": {
+        "7": "A"
+      },
+      "goal": [
+        14
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 90,
+    "name": "壁の向こうで転送",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        3,
+        4
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        -1,
+        3
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        -5,
+        1
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        -5,
+        3
+      ],
+      [
+        -5,
+        2
+      ]
+    ],
+    "goal": 6,
+    "hazards": [],
+    "springs": {},
+    "warps": {
+      "5": 2
+    },
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [],
+      "hazards": [
+        {
+          "positions": [
+            5
+          ],
+          "active": [
+            true
+          ],
+          "switchId": "A"
+        },
+        {
+          "positions": [
+            3,
+            3,
+            4,
+            5,
+            4,
+            8,
+            10,
+            3
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "switches": {
+        "7": "A"
+      },
+      "goal": [
+        6
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 91,
+    "name": "旗を追い越して",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        4,
+        2
+      ]
+    ],
+    "goal": 13,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        13,
+        20,
+        17,
+        13
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 92,
+    "name": "旗の到着時刻",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        2,
+        5
+      ],
+      [
+        4,
+        -4
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        3,
+        -3
+      ],
+      [
+        5,
+        -5
+      ],
+      [
+        5,
+        1
+      ]
+    ],
+    "goal": 3,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [
+        {
+          "positions": [
+            2
+          ],
+          "active": [
+            true,
+            true,
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      ],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        3,
+        2,
+        7,
+        3,
+        5
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 93,
+    "name": "旗と橋の追跡",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        4,
+        -4
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        3,
+        5
+      ]
+    ],
+    "goal": 16,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [
+        {
+          "positions": [
+            10,
+            8,
+            7
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        16,
+        21,
+        20,
+        16,
+        18,
+        20
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 94,
+    "name": "切り替えて旗へ",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        4,
+        3
+      ],
+      [
+        -3,
+        6
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        -1,
+        4
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        -3,
+        4
+      ]
+    ],
+    "goal": 9,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [],
+      "hazards": [
+        {
+          "positions": [
+            9
+          ],
+          "active": [
+            true
+          ],
+          "switchId": "A"
+        },
+        {
+          "positions": [
+            7,
+            3,
+            -2,
+            6,
+            3,
+            6,
+            7,
+            12
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "switches": {
+        "2": "A"
+      },
+      "goal": [
+        9,
+        6,
+        13,
+        9,
+        11,
+        13,
+        9
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 95,
+    "name": "片道の旗と鍵",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        1,
+        6
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        -4,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    "goal": 4,
+    "hazards": [],
+    "springs": {
+      "1": {
+        "kind": "add",
+        "value": 3
+      }
+    },
+    "warps": {},
+    "key": 6,
+    "dynamic": {
+      "collapsing": [
+        5
+      ],
+      "platforms": [],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        4,
+        11,
+        8,
+        4,
+        6,
+        8,
+        4
+      ],
+      "nextChoices": {},
+      "companions": []
+    }
+  },
+  {
+    "id": 96,
+    "name": "着地で変わる計算",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        2,
+        -2
+      ],
+      [
+        -5,
+        2
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        1,
+        -1
+      ]
+    ],
+    "goal": -2,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        -2
+      ],
+      "nextChoices": {
+        "-6": [
+          5,
+          6
+        ]
+      },
+      "companions": []
+    }
+  },
+  {
+    "id": 97,
+    "name": "帰路の数字",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        -4,
+        2
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        3,
+        -3
+      ]
+    ],
+    "goal": 14,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [
+        1
+      ],
+      "platforms": [],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        14
+      ],
+      "nextChoices": {
+        "9": [
+          3,
+          2
+        ]
+      },
+      "companions": []
+    }
+  },
+  {
+    "id": 98,
+    "name": "動く橋の選択",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        4,
+        5
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        3,
+        -3
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        -3,
+        2
+      ],
+      [
+        -3,
+        5
+      ]
+    ],
+    "goal": 6,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [
+        {
+          "positions": [
+            4,
+            5
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        6
+      ],
+      "nextChoices": {
+        "4": [
+          3,
+          2
+        ]
+      },
+      "companions": []
+    }
+  },
+  {
+    "id": 99,
+    "name": "切り替わる数字と明滅",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        -2,
+        3
+      ],
+      [
+        -5,
+        6
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        5,
+        6
+      ]
+    ],
+    "goal": 14,
+    "hazards": [],
+    "springs": {},
+    "warps": {},
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [],
+      "hazards": [
+        {
+          "positions": [
+            8
+          ],
+          "active": [
+            true
+          ],
+          "switchId": "A"
+        },
+        {
+          "positions": [
+            -6
+          ],
+          "active": [
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        }
+      ],
+      "switches": {
+        "0": "A"
+      },
+      "goal": [
+        14
+      ],
+      "nextChoices": {
+        "-2": [
+          -4,
+          7
+        ]
+      },
+      "companions": []
+    }
+  },
+  {
+    "id": 100,
+    "name": "数字の先の旗",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        -5,
+        3
+      ],
+      [
+        -3,
+        4
+      ],
+      [
+        -2,
+        3
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        5,
+        -5
+      ],
+      [
+        -2,
+        1
+      ],
+      [
+        4,
+        -4
+      ],
+      [
+        5,
+        4
+      ]
+    ],
+    "goal": 0,
+    "hazards": [],
+    "springs": {},
+    "warps": {
+      "0": -3
+    },
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [],
+      "hazards": [
+        {
+          "positions": [
+            4,
+            -8,
+            -5,
+            -4,
+            -4,
+            4,
+            4,
+            1
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "switches": {},
+      "goal": [
+        0,
+        5,
+        4,
+        0,
+        2,
+        4,
+        0
+      ],
+      "nextChoices": {
+        "-3": [
+          5,
+          6
+        ]
+      },
+      "companions": []
+    }
+  },
+  {
+    "id": 101,
+    "name": "ふたりの着地点",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        4,
+        3
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        -1,
+        6
+      ]
+    ],
+    "goal": 11,
+    "hazards": [],
+    "springs": {},
+    "warps": {
+      "5": 9
+    },
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        11
+      ],
+      "nextChoices": {},
+      "companions": [
+        {
+          "start": -9,
+          "goal": 2
+        }
+      ]
+    }
+  },
+  {
+    "id": 102,
+    "name": "ふたりの開門",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        -1,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        1,
+        6
+      ]
+    ],
+    "goal": 28,
+    "hazards": [],
+    "springs": {},
+    "warps": {
+      "10": 16
+    },
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [
+        {
+          "positions": [
+            22
+          ],
+          "active": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            true
+          ]
+        }
+      ],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        28
+      ],
+      "nextChoices": {},
+      "companions": [
+        {
+          "start": 10,
+          "goal": 32
+        }
+      ]
+    }
+  },
+  {
+    "id": 103,
+    "name": "ふたりの乗り換え",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        -3,
+        1
+      ],
+      [
+        -5,
+        6
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        5,
+        1
+      ]
+    ],
+    "goal": 21,
+    "hazards": [],
+    "springs": {},
+    "warps": {
+      "3": 0
+    },
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [
+        {
+          "positions": [
+            -2,
+            -3,
+            -6,
+            0
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "hazards": [],
+      "switches": {},
+      "goal": [
+        21
+      ],
+      "nextChoices": {},
+      "companions": [
+        {
+          "start": -12,
+          "goal": 12
+        }
+      ]
+    }
+  },
+  {
+    "id": 104,
+    "name": "ふたりの切り替え橋",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        -5,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        -2,
+        6
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        -4
+      ]
+    ],
+    "goal": -10,
+    "hazards": [],
+    "springs": {},
+    "warps": {
+      "-2": -7
+    },
+    "key": null,
+    "dynamic": {
+      "collapsing": [
+        -3
+      ],
+      "platforms": [],
+      "hazards": [
+        {
+          "positions": [
+            -3
+          ],
+          "active": [
+            true
+          ],
+          "switchId": "A"
+        }
+      ],
+      "switches": {
+        "-7": "A"
+      },
+      "goal": [
+        -10
+      ],
+      "nextChoices": {},
+      "companions": [
+        {
+          "start": 13,
+          "goal": 13
+        }
+      ]
+    }
+  },
+  {
+    "id": 105,
+    "name": "ふたりの最終計算",
+    "chapter": "",
+    "description": "",
+    "turns": [
+      [
+        -5,
+        1
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        -3
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        -2,
+        6
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        -3,
+        2
+      ]
+    ],
+    "goal": 12,
+    "hazards": [],
+    "springs": {},
+    "warps": {
+      "3": 9
+    },
+    "key": null,
+    "dynamic": {
+      "collapsing": [],
+      "platforms": [],
+      "hazards": [
+        {
+          "positions": [
+            10,
+            0,
+            2,
+            -1,
+            -1,
+            3,
+            2,
+            9
+          ],
+          "active": [
+            true
+          ]
+        }
+      ],
+      "switches": {},
+      "goal": [
+        12,
+        9,
+        16,
+        12,
+        14,
+        16,
+        12
+      ],
+      "nextChoices": {
+        "1": [
+          -2,
+          1
+        ]
+      },
+      "companions": [
+        {
+          "start": 10,
+          "goal": 1
+        }
+      ]
+    }
+  }
+]

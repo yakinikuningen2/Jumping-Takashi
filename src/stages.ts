@@ -1,5 +1,6 @@
 import { initialState, jump, type Choice, type SpringEffect, type Stage } from './game';
-import { REGULAR_STAGE_COUNT, STAGE_COUNT } from './config';
+import { LEGACY_REGULAR_STAGE_COUNT, STAGE_COUNT } from './config';
+import dynamicStages from './dynamic-stages.json';
 
 const chapters = [
   ['FIRST STEPS','はじめの一歩','すべてのジャンプを使って、旗のあるマスへ。'],
@@ -161,10 +162,10 @@ const DECOY_WARPS:Readonly<Record<number,Readonly<Record<number,number>>>>={
   39:{20:28},44:{9:17},47:{11:19},53:{'-1':-9},57:{3:-12},60:{18:29},
 };
 export const STAGES:readonly Stage[]=[
-  ...Array.from({length:REGULAR_STAGE_COUNT},(_,i)=>createStage(i+1)),
-  ...EXTENDED.map((stage,index)=>({...stage,id:REGULAR_STAGE_COUNT+1+index,chapter:chapters[7][0],description:''})),
+  ...Array.from({length:LEGACY_REGULAR_STAGE_COUNT},(_,i)=>createStage(i+1)),
+  ...EXTENDED.map((stage,index)=>({...stage,id:LEGACY_REGULAR_STAGE_COUNT+1+index,chapter:chapters[7][0],description:''})),
 ].map(stage=>{
   const decoys=DECOY_WARPS[stage.id];
   return decoys?{...stage,warps:{...stage.warps,...decoys},decoyWarps:Object.keys(decoys).map(Number)}:stage;
-});
+}).concat(dynamicStages as unknown as Stage[]);
 if(STAGES.length!==STAGE_COUNT)throw new Error('Stage count does not match the catalog.');

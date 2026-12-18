@@ -5,11 +5,18 @@ import { Window, type HTMLButtonElement, type HTMLElement, type HTMLDialogElemen
 import { freshSave, SAVE_KEY } from '../src/save';
 import { initialState, jump, solve, type Stage } from '../src/game';
 import { STAGES } from '../src/stages';
+import {STAGE_ORDER,stageLabel,stageAccessibleName} from '../src/config';
 import {DRAFT_KEY} from '../src/course-drafts';
 
 const html=readFileSync(new URL('../Jumping-Takashi.html',import.meta.url),'utf8');
 const source=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const windows:Window[]=[];
+const clearedBefore=(id:number)=>STAGE_ORDER.slice(0,STAGE_ORDER.indexOf(id));
+function selectPage(doc:Window['document'],id:number):void {
+ const target=Math.floor(STAGE_ORDER.indexOf(id)/10),text=doc.querySelector('.page-navigation span')!.textContent!;let page=Number(text.split('/')[0])-1;
+ while(page<target){doc.querySelector<HTMLButtonElement>('#stage-next')!.click();page++;}
+ while(page>target){doc.querySelector<HTMLButtonElement>('#stage-prev')!.click();page--;}
+}
 function routeUsing(stage:Stage,choice:number):number[] {
   let states=[initialState()];
   for(const turn of stage.turns)states=states.flatMap(state=>turn.map((_,index)=>jump(stage,state,index))).filter(state=>state.status!=='failed');
@@ -31,6 +38,25 @@ function launch(url='file:///C:/Games/Jumping-Takashi.html',cleared:number[]=[],
 }
 afterEach(async()=>{for(const window of windows.splice(0))await window.happyDOM.close();});
 describe('the delivered HTML, without a development server',()=>{
+  it.each(STAGES.slice(60).map((stage,index)=>[stage.id,stage,index%2===0?320:1366,index%2===0?568:768] as const))('plays new official stage %i from stage selection',async(id,stage,width,height)=>{
+    const window=launch('http://127.0.0.1:5173/',[],[width,height]),doc=window.document;
+    doc.querySelector<HTMLButtonElement>('#stages')!.click();selectPage(doc,id);doc.querySelector<HTMLButtonElement>(`[data-stage="${id}"]`)!.click();
+    expect(doc.querySelector('.stage-stat b')?.textContent).toBe(String(id-10));expect(doc.querySelector<HTMLElement>('#dynamic-info')!.hidden).toBe(false);
+    const plan=solve(stage)!;plan.forEach((choice,turn)=>doc.querySelector<HTMLButtonElement>(`[data-turn="${turn}"][data-choice="${choice}"]`)!.click());
+    await expect.poll(()=>doc.querySelector('#result-title')?.textContent,{timeout:3500}).toBe('STAGE CLEAR');
+    expect(JSON.parse(window.localStorage.getItem(SAVE_KEY)!).cleared).toContain(id);expect(window.fetch).not.toHaveBeenCalled();
+    if(id===105){expect(doc.querySelector<HTMLButtonElement>('#next-play-stage')!.disabled).toBe(false);doc.querySelector<HTMLButtonElement>('#next-stage')!.click();expect(doc.querySelector('.stage-stat b')?.textContent).toBe('EX 1');doc.querySelector<HTMLButtonElement>('#previous-stage')!.click();expect(doc.querySelector('.stage-stat b')?.textContent).toBe('95');}
+  });
+  it('edits a dynamic course locally and plays it with its rule overview',async()=>{
+    const window=launch('http://127.0.0.1:5173/'),doc=window.document;
+    doc.querySelector<HTMLButtonElement>('#create-course')!.click();doc.querySelector<HTMLButtonElement>('[data-editor-tab="4"]')!.click();
+    doc.querySelector<HTMLInputElement>('#dynamic-position')!.value='2';doc.querySelector<HTMLButtonElement>('#dynamic-add')!.click();
+    await expect.poll(()=>doc.querySelector('#hub-message')?.textContent).not.toContain('正しくありません');
+    doc.querySelector<HTMLButtonElement>('#draft-save')!.click();await expect.poll(()=>window.localStorage.getItem(DRAFT_KEY)).toContain('"schemaVersion":2');
+    doc.querySelector<HTMLButtonElement>('#test-course')!.click();await expect.poll(()=>doc.querySelector('.stage-stat b')?.textContent).toBe('テスト');
+    expect(doc.querySelector<HTMLElement>('#dynamic-info')!.hidden).toBe(false);doc.querySelector<HTMLButtonElement>('#dynamic-info')!.click();expect(doc.querySelector('#dialog-title')?.textContent).toBe('仕掛けの動き');expect(doc.querySelector('#dialog-content')?.textContent).toContain('着地後に崩壊');doc.querySelector<HTMLButtonElement>('#close-dialog')!.click();
+    for(const choice of [1,0,1])doc.querySelector<HTMLButtonElement>('#jump-'+choice)!.click();await expect.poll(()=>doc.querySelector('#result-title')?.textContent).toBe('COURSE CLEAR');expect(window.fetch).not.toHaveBeenCalled();
+  });
   it.each([[1366,768],[390,844],[320,568],[844,390]] as [number,number][])('shows legal links on the title at %i × %i',(width,height)=>{
     const window=launch('file:///C:/Games/Jumping-Takashi.html',[],[width,height]),doc=window.document;
     const footer=doc.querySelector<HTMLElement>('#footer')!;
@@ -226,7 +252,7 @@ describe('the delivered HTML, without a development server',()=>{
     expect(doc.querySelector('#hud')!.textContent).toContain('02');
   });
   it.each([1,11,24,26,30,31,35,36,39,40,45,50,53])('shows every object at its coordinate in the permanent diagram for stage %i',id=>{
-    const stage=STAGES[id-1],window=launch('file:///C:/Games/Jumping-Takashi.html',Array.from({length:id-1},(_,i)=>i+1)),doc=window.document;
+    const stage=STAGES[id-1],window=launch('file:///C:/Games/Jumping-Takashi.html',clearedBefore(id)),doc=window.document;
     doc.querySelector<HTMLButtonElement>('#play')!.click();
     const saved=window.localStorage.getItem(SAVE_KEY);
     const diagram=doc.querySelector<HTMLElement>('#stage-map')!;
@@ -262,7 +288,7 @@ describe('the delivered HTML, without a development server',()=>{
     expect(doc.querySelectorAll('.plan-choice[aria-pressed="true"]')).toHaveLength(0);
   });
   it.each([[26,1366,768],[28,390,844],[30,390,844],[35,320,568],[44,320,568],[45,844,390],[50,375,667]])('plays the revised mixed stage %i at %i × %i',async(id,width,height)=>{
-    const stage=STAGES[id-1],window=launch('file:///C:/Games/Jumping-Takashi.html',Array.from({length:id-1},(_,i)=>i+1),[width,height]),doc=window.document;
+    const stage=STAGES[id-1],window=launch('file:///C:/Games/Jumping-Takashi.html',clearedBefore(id),[width,height]),doc=window.document;
     doc.querySelector<HTMLButtonElement>('#play')!.click();
     expect(doc.querySelectorAll('.plan-choice')).toHaveLength(stage.turns.length*2);
     const route=solve(stage)!;
@@ -287,7 +313,7 @@ describe('the delivered HTML, without a development server',()=>{
     const witness=states.find(state=>state.status==='clear'&&state.history.some(step=>step.landing===from||step.landing===to))!;
     const path=witness.history.map(step=>step.choice),expected=path.reduce((state,choice)=>jump(stage,state,choice),initialState());
     expect(expected.status).toBe('failed');expect(expected.history.some(step=>(step.landing===from&&step.destination===to)||(step.landing===to&&step.destination===from))).toBe(true);
-    const window=launch('file:///C:/Games/Jumping-Takashi.html',Array.from({length:stage.id-1},(_,i)=>i+1)),doc=window.document;
+    const window=launch('file:///C:/Games/Jumping-Takashi.html',clearedBefore(stage.id)),doc=window.document;
     doc.querySelector<HTMLButtonElement>('#play')!.click();
     path.forEach((choice,turn)=>doc.querySelector<HTMLButtonElement>(`[data-turn="${turn}"][data-choice="${choice}"]`)!.click());
     await expect.poll(()=>doc.querySelector('#result-title')?.textContent,{timeout:3000}).toBe('FAILED');
@@ -408,9 +434,9 @@ describe('the delivered HTML, without a development server',()=>{
     const saved=window.localStorage.getItem(SAVE_KEY);
     doc.querySelector<HTMLButtonElement>('#play')!.click();
     expect(doc.querySelector('.stage-stat b')!.textContent).toBe('50');
-    doc.querySelector<HTMLButtonElement>('#next-play-stage')!.click();expect(doc.querySelector('.stage-stat b')!.textContent).toBe('EX 1');
+    doc.querySelector<HTMLButtonElement>('#next-play-stage')!.click();expect(doc.querySelector('.stage-stat b')!.textContent).toBe('51');
     doc.querySelector<HTMLButtonElement>('#previous-stage')!.click();expect(doc.querySelector('.stage-stat b')!.textContent).toBe('50');
-    doc.querySelector<HTMLButtonElement>('#stages')!.click();doc.querySelector<HTMLButtonElement>('#stage-next')!.click();
+    doc.querySelector<HTMLButtonElement>('#stages')!.click();selectPage(doc,60);
     doc.querySelector<HTMLButtonElement>('[data-stage="60"]')!.click();
     expect(doc.querySelector<HTMLButtonElement>('#next-play-stage')!.disabled).toBe(true);
     doc.querySelector<HTMLButtonElement>('#previous-stage')!.click();expect(doc.querySelector('.stage-stat b')!.textContent).toBe('EX 9');
@@ -444,7 +470,7 @@ describe('the delivered HTML, without a development server',()=>{
   });
   it.each([9,10])('delivers the revised stage %i and completes its automatic flight',async id=>{
     const stage=STAGES[id-1],path=solve(stage)!;
-    const window=launch('file:///C:/Games/Jumping-Takashi.html',Array.from({length:id-1},(_,i)=>i+1));const doc=window.document;
+    const window=launch('file:///C:/Games/Jumping-Takashi.html',clearedBefore(id));const doc=window.document;
     doc.querySelector<HTMLButtonElement>('#play')!.click();
     expect(doc.querySelectorAll('.turn-card')).toHaveLength(id===9?7:8);
     expect(doc.querySelector('#stage-description')).toBeNull();
@@ -455,7 +481,7 @@ describe('the delivered HTML, without a development server',()=>{
   });
   it.each([21,23,25,39,44])('applies the spring in stage %i during the automatic flight',async id=>{
     const stage=STAGES[id-1],path=solve(stage)!;
-    const window=launch('file:///C:/Games/Jumping-Takashi.html',Array.from({length:id-1},(_,i)=>i+1));const doc=window.document;
+    const window=launch('file:///C:/Games/Jumping-Takashi.html',clearedBefore(id));const doc=window.document;
     doc.querySelector<HTMLButtonElement>('#play')!.click();
     for(const effect of Object.values(stage.springs))expect(doc.querySelector('#stage-map')!.textContent).toContain(`${effect.kind==='add'?'+':'×'}${effect.value}`);
     if(id<=25)expect(stage.goal).toBeGreaterThan(path.reduce<number>((sum,choice,turn)=>sum+stage.turns[turn][choice],0));
@@ -481,7 +507,7 @@ describe('the delivered HTML, without a development server',()=>{
   });
   it.each([[51,2],[56,3]])('plays stage %i through the large buttons using choice %i',async(id,extra)=>{
     const stage=STAGES[id-1],path=routeUsing(stage,extra);
-    const window=launch('file:///C:/Games/Jumping-Takashi.html',Array.from({length:id-1},(_,i)=>i+1)),doc=window.document;
+    const window=launch('file:///C:/Games/Jumping-Takashi.html',clearedBefore(id)),doc=window.document;
     doc.querySelector<HTMLButtonElement>('#play')!.click();
     const saved=window.localStorage.getItem(SAVE_KEY);
     path.slice(0,-1).forEach((choice,turn)=>{
@@ -497,7 +523,7 @@ describe('the delivered HTML, without a development server',()=>{
     expect(doc.querySelectorAll('.plan-choice[aria-pressed="true"]')).toHaveLength(0);
   });
   it('supports number keys and C/D letters in turns with three or four choices',()=>{
-    const window=launch('file:///C:/Games/Jumping-Takashi.html',Array.from({length:55},(_,i)=>i+1)),doc=window.document;
+    const window=launch('file:///C:/Games/Jumping-Takashi.html',clearedBefore(56)),doc=window.document;
     doc.querySelector<HTMLButtonElement>('#play')!.click();
     for(const key of ['1','4'])doc.body.dispatchEvent(new window.KeyboardEvent('keydown',{key,bubbles:true}));
     expect(doc.querySelector('[data-turn="1"][data-choice="3"]')!.getAttribute('aria-pressed')).toBe('true');
@@ -511,24 +537,24 @@ describe('the delivered HTML, without a development server',()=>{
     doc.querySelector<HTMLButtonElement>('#stages')!.click();
     const ids:number[]=[];
     expect(doc.querySelector<HTMLButtonElement>('#stage-prev')!.disabled).toBe(true);
-    for(let page=0;page<6;page++){
+    for(let page=0;page<11;page++){
       ids.push(...[...doc.querySelectorAll<HTMLButtonElement>('[data-stage]')].map(button=>Number(button.dataset.stage)));
-      expect(doc.querySelectorAll('[data-stage]').length).toBe(10);
+      expect(doc.querySelectorAll('[data-stage]').length).toBe(page===10?5:10);
       for(const button of doc.querySelectorAll<HTMLButtonElement>('[data-stage]')){
         const id=Number(button.dataset.stage);
         expect(button.disabled).toBe(false);
-        expect(button.querySelector('b')!.textContent).toBe(id>50?`EX ${id-50}`:String(id).padStart(2,'0'));
-        expect(button.getAttribute('aria-label')).toContain(id>50?`EXステージ ${id-50} `:`ステージ ${id} `);
+        expect(button.querySelector('b')!.textContent).toBe(stageLabel(id));
+        expect(button.getAttribute('aria-label')).toContain(stageAccessibleName(id)+' ');
       }
       expect(doc.querySelector('.chapter-heading')).toBeNull();
       expect(doc.querySelector('#dialog-content')!.textContent).not.toContain('章');
-      if(page<5)doc.querySelector<HTMLButtonElement>('#stage-next')!.click();
+      if(page<10)doc.querySelector<HTMLButtonElement>('#stage-next')!.click();
     }
-    expect(ids).toEqual(Array.from({length:60},(_,i)=>i+1));
-    expect(doc.querySelector('.progress-summary')!.textContent).toContain('/ 60 CLEAR');
+    expect(ids).toEqual(STAGE_ORDER);
+    expect(doc.querySelector('.progress-summary')!.textContent).toContain('/ 105 CLEAR');
     expect(doc.querySelector<HTMLButtonElement>('#stage-next')!.disabled).toBe(true);
     doc.querySelector<HTMLButtonElement>('#stage-prev')!.click();
-    expect(doc.querySelector('[data-stage="41"]')).not.toBeNull();
+    expect(doc.querySelector('[data-stage="101"]')).not.toBeNull();
   });
   it('opens uncleared stages immediately and preserves real progress after failure and clear',async()=>{
     const window=launch(),doc=window.document;
@@ -579,32 +605,38 @@ describe('the delivered HTML, without a development server',()=>{
     expect(doc.querySelector('.help-page')!.textContent).toContain('A / D');
     doc.querySelector<HTMLButtonElement>('#help-next')!.click();
     expect(doc.querySelector('.help-page')!.textContent).toContain('ワープ');
+    doc.querySelector<HTMLButtonElement>('#help-next')!.click();
+    expect(doc.querySelector('.help-page')!.textContent).toContain('着地時');
+    doc.querySelector<HTMLButtonElement>('#help-next')!.click();
+    expect(doc.querySelector('.help-page')!.textContent).toContain('全員');
     expect(doc.querySelector<HTMLButtonElement>('#help-next')!.disabled).toBe(true);
   });
   it('preserves existing EX clear records and continues at the first uncleared EX stage',()=>{
     const window=launch('file:///C:/Games/Jumping-Takashi.html',[...Array.from({length:50},(_,i)=>i+1),51,60]),doc=window.document;
     const saved=window.localStorage.getItem(SAVE_KEY);
     doc.querySelector<HTMLButtonElement>('#title-stages')!.click();
+    selectPage(doc,51);
     expect(doc.querySelector('[data-stage="51"]')!.classList.contains('completed')).toBe(true);
+    selectPage(doc,60);
     expect(doc.querySelector('[data-stage="60"]')!.classList.contains('completed')).toBe(true);
     expect(doc.querySelector('[data-stage="60"] b')!.textContent).toBe('EX 10');
     doc.querySelector<HTMLButtonElement>('#close-dialog')!.click();
     doc.querySelector<HTMLButtonElement>('#play')!.click();
-    expect(doc.querySelector('.stage-stat b')!.textContent).toBe('EX 2');
+    expect(doc.querySelector('.stage-stat b')!.textContent).toBe('51');
     expect(window.localStorage.getItem(SAVE_KEY)).toBe(saved);
   });
-  it.each([[50,51,3],[55,56,4],[60,null,null]])('handles the choice-count boundary after stage %i',async(id,next,count)=>{
-    const window=launch('file:///C:/Games/Jumping-Takashi.html',Array.from({length:id-1},(_,i)=>i+1)),doc=window.document;
+  it.each([[50,61,2],[105,51,3],[55,56,4],[60,null,null]])('handles the choice-count boundary after stage %i',async(id,next,count)=>{
+    const window=launch('file:///C:/Games/Jumping-Takashi.html',clearedBefore(id)),doc=window.document;
     doc.querySelector<HTMLButtonElement>('#play')!.click();
     const stage=STAGES[id-1];
     expect(doc.querySelectorAll('.plan-choice')).toHaveLength(stage.turns.length*stage.turns[0].length);
     solve(stage)!.forEach((choice,turn)=>doc.querySelector<HTMLButtonElement>(`[data-turn="${turn}"][data-choice="${choice}"]`)!.click());
     await expect.poll(()=>doc.querySelector('#result-title')?.textContent,{timeout:3000}).toBe('STAGE CLEAR');
-    expect(doc.querySelector('.result-stage')!.textContent).toBe(id>50?`EX ${id-50}`:`STAGE ${id}`);
+    expect(doc.querySelector('.result-stage')!.textContent).toBe(id>50&&id<=60?stageLabel(id):`STAGE ${stageLabel(id)}`);
     expect(JSON.parse(window.localStorage.getItem(SAVE_KEY)!).cleared).toContain(id);
     doc.querySelector<HTMLButtonElement>('#next-stage')!.click();
     if(next!==null){
-      expect(doc.querySelector('.stage-stat b')!.textContent).toBe(`EX ${next-50}`);
+      expect(doc.querySelector('.stage-stat b')!.textContent).toBe(stageLabel(next));
       expect(doc.querySelectorAll('.jump-button')).toHaveLength(count!);
       for(const card of doc.querySelectorAll('.turn-card'))expect(card.querySelectorAll('.plan-choice')).toHaveLength(count!);
     }else{
@@ -613,7 +645,7 @@ describe('the delivered HTML, without a development server',()=>{
     }
   });
   it.each([[1366,768],[390,844],[375,667],[320,568],[844,390]] as [number,number][])('uses a fixed viewport and wrapping plan at %i × %i',(width,height)=>{
-    const window=launch('file:///C:/Games/Jumping-Takashi.html',Array.from({length:59},(_,i)=>i+1),[width,height]);const doc=window.document;
+    const window=launch('file:///C:/Games/Jumping-Takashi.html',clearedBefore(60),[width,height]);const doc=window.document;
     const saved=window.localStorage.getItem(SAVE_KEY);
     expect(window.getComputedStyle(doc.body).overflow).toBe('hidden');
     expect(doc.querySelector('#home')!.textContent).toBe('Jumping Takashi');
@@ -648,16 +680,16 @@ describe('the delivered HTML, without a development server',()=>{
     expect(doc.querySelector('#layout-next')).toBeNull();expect(doc.querySelector('#stage-layout')).toBeNull();
     expect(doc.querySelector<HTMLDialogElement>('dialog')!.open).toBe(false);
     doc.querySelector<HTMLButtonElement>('#stages')!.click();
-    expect([...doc.querySelectorAll<HTMLButtonElement>('[data-stage]')].map(button=>Number(button.dataset.stage))).toEqual(Array.from({length:10},(_,i)=>51+i));
+    expect([...doc.querySelectorAll<HTMLButtonElement>('[data-stage]')].map(button=>Number(button.dataset.stage))).toEqual([56,57,58,59,60]);
     expect(window.getComputedStyle(doc.querySelector('dialog')!).overflow).toBe('hidden');
     expect(window.getComputedStyle(doc.querySelector('.stage-grid')!).display).toBe('grid');
     expect(doc.querySelector('#dialog-content')!.textContent).not.toContain('章');
     expect(doc.querySelector<HTMLButtonElement>('#stage-next')!.disabled).toBe(true);
-    doc.querySelector<HTMLButtonElement>('#stage-prev')!.click();
+    selectPage(doc,41);
     doc.querySelector<HTMLButtonElement>('[data-stage="41"]')!.click();
     expect(doc.querySelector('.stage-stat b')!.textContent).toBe('41');
     doc.querySelector<HTMLButtonElement>('#stages')!.click();
-    doc.querySelector<HTMLButtonElement>('#stage-next')!.click();
+    selectPage(doc,51);
     doc.querySelector<HTMLButtonElement>('[data-stage="51"]')!.click();
     expect(doc.querySelector('.stage-stat b')!.textContent).toBe('EX 1');
     expect(doc.querySelectorAll('.jump-button')).toHaveLength(3);

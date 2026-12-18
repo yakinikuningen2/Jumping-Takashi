@@ -1,0 +1,749 @@
+{
+  "count": 45,
+  "method": "Nine mechanics in five-stage progressions; full-plan enumeration, individual mechanic ablation, bounded win count and structural diversity",
+  "stages": [
+    {
+      "id": 61,
+      "name": "一度きりの帰路",
+      "group": 1,
+      "slot": 1,
+      "mechanics": [
+        "collapse"
+      ],
+      "legacy": [],
+      "turns": 4,
+      "winningPlans": 1,
+      "winningPlanLimit": 4,
+      "intent": "collapse",
+      "authoringTrials": 15
+    },
+    {
+      "id": 62,
+      "name": "片道の折り返し",
+      "group": 1,
+      "slot": 2,
+      "mechanics": [
+        "collapse"
+      ],
+      "legacy": [
+        "backward"
+      ],
+      "turns": 5,
+      "winningPlans": 1,
+      "winningPlanLimit": 3,
+      "intent": "collapse",
+      "authoringTrials": 9
+    },
+    {
+      "id": 63,
+      "name": "はずむ片道",
+      "group": 1,
+      "slot": 3,
+      "mechanics": [
+        "collapse"
+      ],
+      "legacy": [
+        "spring"
+      ],
+      "turns": 6,
+      "winningPlans": 2,
+      "winningPlanLimit": 3,
+      "intent": "collapse",
+      "authoringTrials": 5
+    },
+    {
+      "id": 64,
+      "name": "橋を渡るワープ",
+      "group": 1,
+      "slot": 4,
+      "mechanics": [
+        "collapse"
+      ],
+      "legacy": [
+        "warp"
+      ],
+      "turns": 7,
+      "winningPlans": 2,
+      "winningPlanLimit": 2,
+      "intent": "collapse",
+      "authoringTrials": 12
+    },
+    {
+      "id": 65,
+      "name": "鍵のある帰路",
+      "group": 1,
+      "slot": 5,
+      "mechanics": [
+        "collapse"
+      ],
+      "legacy": [
+        "key"
+      ],
+      "turns": 8,
+      "winningPlans": 1,
+      "winningPlanLimit": 2,
+      "intent": "collapse",
+      "authoringTrials": 57
+    },
+    {
+      "id": 66,
+      "name": "開く時間",
+      "group": 2,
+      "slot": 1,
+      "mechanics": [
+        "appear"
+      ],
+      "legacy": [],
+      "turns": 5,
+      "winningPlans": 2,
+      "winningPlanLimit": 4,
+      "intent": "appear",
+      "authoringTrials": 20
+    },
+    {
+      "id": 67,
+      "name": "閉じる帰り道",
+      "group": 2,
+      "slot": 2,
+      "mechanics": [
+        "disappear",
+        "collapse"
+      ],
+      "legacy": [],
+      "turns": 6,
+      "winningPlans": 3,
+      "winningPlanLimit": 3,
+      "intent": "disappear,collapse",
+      "authoringTrials": 2
+    },
+    {
+      "id": 68,
+      "name": "時刻を跳び越すばね",
+      "group": 2,
+      "slot": 3,
+      "mechanics": [
+        "appear"
+      ],
+      "legacy": [
+        "spring"
+      ],
+      "turns": 7,
+      "winningPlans": 3,
+      "winningPlanLimit": 3,
+      "intent": "appear",
+      "authoringTrials": 20
+    },
+    {
+      "id": 69,
+      "name": "閉門前の転送",
+      "group": 2,
+      "slot": 4,
+      "mechanics": [
+        "disappear",
+        "collapse"
+      ],
+      "legacy": [
+        "warp"
+      ],
+      "turns": 8,
+      "winningPlans": 2,
+      "winningPlanLimit": 2,
+      "intent": "disappear,collapse",
+      "authoringTrials": 32
+    },
+    {
+      "id": 70,
+      "name": "開門と鍵",
+      "group": 2,
+      "slot": 5,
+      "mechanics": [
+        "appear",
+        "collapse"
+      ],
+      "legacy": [
+        "key"
+      ],
+      "turns": 8,
+      "winningPlans": 2,
+      "winningPlanLimit": 2,
+      "intent": "appear,collapse",
+      "authoringTrials": 134
+    },
+    {
+      "id": 71,
+      "name": "足場との待ち合わせ",
+      "group": 3,
+      "slot": 1,
+      "mechanics": [
+        "platform"
+      ],
+      "legacy": [],
+      "turns": 5,
+      "winningPlans": 1,
+      "winningPlanLimit": 4,
+      "intent": "platform",
+      "authoringTrials": 4
+    },
+    {
+      "id": 72,
+      "name": "移る足場と扉",
+      "group": 3,
+      "slot": 2,
+      "mechanics": [
+        "platform",
+        "appear"
+      ],
+      "legacy": [],
+      "turns": 6,
+      "winningPlans": 1,
+      "winningPlanLimit": 3,
+      "intent": "platform,appear",
+      "authoringTrials": 90
+    },
+    {
+      "id": 73,
+      "name": "動く足場を一度だけ",
+      "group": 3,
+      "slot": 3,
+      "mechanics": [
+        "platform",
+        "collapse"
+      ],
+      "legacy": [],
+      "turns": 7,
+      "winningPlans": 3,
+      "winningPlanLimit": 3,
+      "intent": "platform,collapse",
+      "authoringTrials": 11
+    },
+    {
+      "id": 74,
+      "name": "橋まで倍に",
+      "group": 3,
+      "slot": 4,
+      "mechanics": [
+        "platform"
+      ],
+      "legacy": [
+        "multiply"
+      ],
+      "turns": 8,
+      "winningPlans": 1,
+      "winningPlanLimit": 2,
+      "intent": "platform",
+      "authoringTrials": 51
+    },
+    {
+      "id": 75,
+      "name": "乗り換える時刻",
+      "group": 3,
+      "slot": 5,
+      "mechanics": [
+        "platform",
+        "disappear"
+      ],
+      "legacy": [
+        "warp"
+      ],
+      "turns": 8,
+      "winningPlans": 2,
+      "winningPlanLimit": 2,
+      "intent": "platform,disappear",
+      "authoringTrials": 18
+    },
+    {
+      "id": 76,
+      "name": "横切る危険",
+      "group": 4,
+      "slot": 1,
+      "mechanics": [
+        "obstacle"
+      ],
+      "legacy": [],
+      "turns": 5,
+      "winningPlans": 1,
+      "winningPlanLimit": 4,
+      "intent": "obstacle",
+      "authoringTrials": 2
+    },
+    {
+      "id": 77,
+      "name": "開く先の危険",
+      "group": 4,
+      "slot": 2,
+      "mechanics": [
+        "obstacle",
+        "appear"
+      ],
+      "legacy": [],
+      "turns": 6,
+      "winningPlans": 2,
+      "winningPlanLimit": 3,
+      "intent": "obstacle,appear",
+      "authoringTrials": 108
+    },
+    {
+      "id": 78,
+      "name": "橋と壁のすれ違い",
+      "group": 4,
+      "slot": 3,
+      "mechanics": [
+        "obstacle",
+        "platform"
+      ],
+      "legacy": [],
+      "turns": 7,
+      "winningPlans": 1,
+      "winningPlanLimit": 3,
+      "intent": "obstacle,platform",
+      "authoringTrials": 16
+    },
+    {
+      "id": 79,
+      "name": "危険の裏側",
+      "group": 4,
+      "slot": 4,
+      "mechanics": [
+        "obstacle",
+        "collapse"
+      ],
+      "legacy": [],
+      "turns": 8,
+      "winningPlans": 1,
+      "winningPlanLimit": 2,
+      "intent": "obstacle,collapse",
+      "authoringTrials": 36
+    },
+    {
+      "id": 80,
+      "name": "はずむ橋と動く壁",
+      "group": 4,
+      "slot": 5,
+      "mechanics": [
+        "obstacle",
+        "platform"
+      ],
+      "legacy": [
+        "spring"
+      ],
+      "turns": 8,
+      "winningPlans": 1,
+      "winningPlanLimit": 2,
+      "intent": "obstacle,platform",
+      "authoringTrials": 132
+    },
+    {
+      "id": 81,
+      "name": "トゲの休み時間",
+      "group": 5,
+      "slot": 1,
+      "mechanics": [
+        "spike"
+      ],
+      "legacy": [],
+      "turns": 5,
+      "winningPlans": 2,
+      "winningPlanLimit": 4,
+      "intent": "spike",
+      "authoringTrials": 2
+    },
+    {
+      "id": 82,
+      "name": "崩れる周期",
+      "group": 5,
+      "slot": 2,
+      "mechanics": [
+        "spike",
+        "collapse"
+      ],
+      "legacy": [],
+      "turns": 6,
+      "winningPlans": 1,
+      "winningPlanLimit": 3,
+      "intent": "spike,collapse",
+      "authoringTrials": 2
+    },
+    {
+      "id": 83,
+      "name": "足場とトゲの位相",
+      "group": 5,
+      "slot": 3,
+      "mechanics": [
+        "spike",
+        "platform"
+      ],
+      "legacy": [],
+      "turns": 7,
+      "winningPlans": 2,
+      "winningPlanLimit": 3,
+      "intent": "spike,platform",
+      "authoringTrials": 2
+    },
+    {
+      "id": 84,
+      "name": "動く壁と明滅",
+      "group": 5,
+      "slot": 4,
+      "mechanics": [
+        "spike",
+        "obstacle"
+      ],
+      "legacy": [],
+      "turns": 8,
+      "winningPlans": 1,
+      "winningPlanLimit": 2,
+      "intent": "spike,obstacle",
+      "authoringTrials": 23
+    },
+    {
+      "id": 85,
+      "name": "鍵を持って開門",
+      "group": 5,
+      "slot": 5,
+      "mechanics": [
+        "spike",
+        "appear"
+      ],
+      "legacy": [
+        "key"
+      ],
+      "turns": 8,
+      "winningPlans": 1,
+      "winningPlanLimit": 2,
+      "intent": "spike,appear",
+      "authoringTrials": 41
+    },
+    {
+      "id": 86,
+      "name": "先に押すスイッチ",
+      "group": 6,
+      "slot": 1,
+      "mechanics": [
+        "switch"
+      ],
+      "legacy": [],
+      "turns": 5,
+      "winningPlans": 2,
+      "winningPlanLimit": 4,
+      "intent": "switch",
+      "authoringTrials": 1
+    },
+    {
+      "id": 87,
+      "name": "切り替える明滅",
+      "group": 6,
+      "slot": 2,
+      "mechanics": [
+        "switch",
+        "spike"
+      ],
+      "legacy": [],
+      "turns": 6,
+      "winningPlans": 3,
+      "winningPlanLimit": 3,
+      "intent": "switch,spike",
+      "authoringTrials": 2
+    },
+    {
+      "id": 88,
+      "name": "動く橋の開門",
+      "group": 6,
+      "slot": 3,
+      "mechanics": [
+        "switch",
+        "appear",
+        "platform"
+      ],
+      "legacy": [],
+      "turns": 7,
+      "winningPlans": 3,
+      "winningPlanLimit": 3,
+      "intent": "switch,appear,platform",
+      "authoringTrials": 20
+    },
+    {
+      "id": 89,
+      "name": "はずむ片道の切り替え",
+      "group": 6,
+      "slot": 4,
+      "mechanics": [
+        "switch",
+        "collapse"
+      ],
+      "legacy": [
+        "spring"
+      ],
+      "turns": 8,
+      "winningPlans": 1,
+      "winningPlanLimit": 2,
+      "intent": "switch,collapse",
+      "authoringTrials": 40
+    },
+    {
+      "id": 90,
+      "name": "壁の向こうで転送",
+      "group": 6,
+      "slot": 5,
+      "mechanics": [
+        "switch",
+        "obstacle"
+      ],
+      "legacy": [
+        "warp"
+      ],
+      "turns": 8,
+      "winningPlans": 2,
+      "winningPlanLimit": 2,
+      "intent": "switch,obstacle",
+      "authoringTrials": 14
+    },
+    {
+      "id": 91,
+      "name": "旗を追い越して",
+      "group": 7,
+      "slot": 1,
+      "mechanics": [
+        "goal"
+      ],
+      "legacy": [],
+      "turns": 5,
+      "winningPlans": 2,
+      "winningPlanLimit": 4,
+      "intent": "goal",
+      "authoringTrials": 1
+    },
+    {
+      "id": 92,
+      "name": "旗の到着時刻",
+      "group": 7,
+      "slot": 2,
+      "mechanics": [
+        "goal",
+        "appear"
+      ],
+      "legacy": [],
+      "turns": 6,
+      "winningPlans": 1,
+      "winningPlanLimit": 3,
+      "intent": "goal,appear",
+      "authoringTrials": 19
+    },
+    {
+      "id": 93,
+      "name": "旗と橋の追跡",
+      "group": 7,
+      "slot": 3,
+      "mechanics": [
+        "goal",
+        "platform"
+      ],
+      "legacy": [],
+      "turns": 7,
+      "winningPlans": 1,
+      "winningPlanLimit": 3,
+      "intent": "goal,platform",
+      "authoringTrials": 2
+    },
+    {
+      "id": 94,
+      "name": "切り替えて旗へ",
+      "group": 7,
+      "slot": 4,
+      "mechanics": [
+        "goal",
+        "switch",
+        "obstacle"
+      ],
+      "legacy": [],
+      "turns": 8,
+      "winningPlans": 1,
+      "winningPlanLimit": 2,
+      "intent": "goal,switch,obstacle",
+      "authoringTrials": 58
+    },
+    {
+      "id": 95,
+      "name": "片道の旗と鍵",
+      "group": 7,
+      "slot": 5,
+      "mechanics": [
+        "goal",
+        "collapse"
+      ],
+      "legacy": [
+        "spring",
+        "key"
+      ],
+      "turns": 8,
+      "winningPlans": 1,
+      "winningPlanLimit": 2,
+      "intent": "goal,collapse",
+      "authoringTrials": 25
+    },
+    {
+      "id": 96,
+      "name": "着地で変わる計算",
+      "group": 8,
+      "slot": 1,
+      "mechanics": [
+        "choices"
+      ],
+      "legacy": [],
+      "turns": 5,
+      "winningPlans": 3,
+      "winningPlanLimit": 4,
+      "intent": "choices",
+      "authoringTrials": 1
+    },
+    {
+      "id": 97,
+      "name": "帰路の数字",
+      "group": 8,
+      "slot": 2,
+      "mechanics": [
+        "choices",
+        "collapse"
+      ],
+      "legacy": [],
+      "turns": 6,
+      "winningPlans": 3,
+      "winningPlanLimit": 3,
+      "intent": "choices,collapse",
+      "authoringTrials": 1
+    },
+    {
+      "id": 98,
+      "name": "動く橋の選択",
+      "group": 8,
+      "slot": 3,
+      "mechanics": [
+        "choices",
+        "platform"
+      ],
+      "legacy": [],
+      "turns": 7,
+      "winningPlans": 2,
+      "winningPlanLimit": 3,
+      "intent": "choices,platform",
+      "authoringTrials": 8
+    },
+    {
+      "id": 99,
+      "name": "切り替わる数字と明滅",
+      "group": 8,
+      "slot": 4,
+      "mechanics": [
+        "choices",
+        "switch",
+        "spike"
+      ],
+      "legacy": [],
+      "turns": 8,
+      "winningPlans": 1,
+      "winningPlanLimit": 2,
+      "intent": "choices,switch,spike",
+      "authoringTrials": 1
+    },
+    {
+      "id": 100,
+      "name": "数字の先の旗",
+      "group": 8,
+      "slot": 5,
+      "mechanics": [
+        "choices",
+        "goal",
+        "obstacle"
+      ],
+      "legacy": [
+        "warp"
+      ],
+      "turns": 8,
+      "winningPlans": 2,
+      "winningPlanLimit": 2,
+      "intent": "choices,goal,obstacle",
+      "authoringTrials": 78
+    },
+    {
+      "id": 101,
+      "name": "ふたりの着地点",
+      "group": 9,
+      "slot": 1,
+      "mechanics": [
+        "companion"
+      ],
+      "legacy": [],
+      "turns": 5,
+      "winningPlans": 3,
+      "winningPlanLimit": 4,
+      "intent": "companion",
+      "authoringTrials": 1
+    },
+    {
+      "id": 102,
+      "name": "ふたりの開門",
+      "group": 9,
+      "slot": 2,
+      "mechanics": [
+        "companion",
+        "appear"
+      ],
+      "legacy": [],
+      "turns": 6,
+      "winningPlans": 1,
+      "winningPlanLimit": 3,
+      "intent": "companion,appear",
+      "authoringTrials": 4
+    },
+    {
+      "id": 103,
+      "name": "ふたりの乗り換え",
+      "group": 9,
+      "slot": 3,
+      "mechanics": [
+        "companion",
+        "platform"
+      ],
+      "legacy": [],
+      "turns": 7,
+      "winningPlans": 2,
+      "winningPlanLimit": 3,
+      "intent": "companion,platform",
+      "authoringTrials": 7
+    },
+    {
+      "id": 104,
+      "name": "ふたりの切り替え橋",
+      "group": 9,
+      "slot": 4,
+      "mechanics": [
+        "companion",
+        "switch",
+        "collapse"
+      ],
+      "legacy": [],
+      "turns": 8,
+      "winningPlans": 1,
+      "winningPlanLimit": 2,
+      "intent": "companion,switch,collapse",
+      "authoringTrials": 3
+    },
+    {
+      "id": 105,
+      "name": "ふたりの最終計算",
+      "group": 9,
+      "slot": 5,
+      "mechanics": [
+        "companion",
+        "goal",
+        "obstacle",
+        "choices"
+      ],
+      "legacy": [],
+      "turns": 8,
+      "winningPlans": 1,
+      "winningPlanLimit": 2,
+      "intent": "companion,goal,obstacle,choices",
+      "authoringTrials": 2738
+    }
+  ]
+}

@@ -123,11 +123,11 @@ describe('state search and all 60 stages',()=>{
   it('detects a key-impossible stage',()=>{expect(solve(make({goal:7,key:99}))).toBeNull();});
   it('does not prune useful overshoots or negatives',()=>{expect(solve(make({turns:[[9,11],[-4,-7]],goal:5}))).toEqual([0,0]);});
   it('keeps states with different key and spring effects',()=>{const stage=make({turns:[[2,4],[2,4],[1,2]],key:2,warps:{4:6},springs:{6:double},goal:10});const path=solve(stage);expect(path).not.toBeNull();});
-  it('has exactly 60 numbered stages',()=>{expect(STAGES.map(s=>s.id)).toEqual(Array.from({length:60},(_,i)=>i+1));});
+  it('retains 60 existing stage IDs and adds 45 dynamic stages',()=>{expect(STAGES.map(s=>s.id)).toEqual(Array.from({length:105},(_,i)=>i+1));});
   it('keeps stages 1–50 binary and introduces uniform three- and four-choice stages after 50',()=>{
     expect(STAGES.slice(0,50).every(stage=>stage.turns.every(turn=>turn.length===2))).toBe(true);
     expect(STAGES.slice(50,55).every(stage=>stage.turns.every(turn=>turn.length===3))).toBe(true);
-    expect(STAGES.slice(55).every(stage=>stage.turns.every(turn=>turn.length===4))).toBe(true);
+    expect(STAGES.slice(55,60).every(stage=>stage.turns.every(turn=>turn.length===4))).toBe(true);
     const extended=STAGES.filter(stage=>stage.turns.some(turn=>turn.length>2));
     expect(extended.length).toBe(10);
     for(const stage of extended){
@@ -292,7 +292,7 @@ describe('state search and all 60 stages',()=>{
   it('includes post-warp travel and backward landings in stage bounds',()=>{const stage=make({turns:[[2,3],[10,-20]],warps:{2:100},goal:110});expect(stageBounds(stage)).toEqual([-18,111]);});
   it.each(STAGES.map(s=>[s.id,s] as const))('stage %i has a valid complete solution',(_id,stage)=>{
     const solution=solve(stage);expect(solution).not.toBeNull();expect(solution).toHaveLength(stage.turns.length);
-    let s=initialState();for(const choice of solution!)s=jump(stage,s,choice);expect(s.status).toBe('clear');expect(s.position).toBe(stage.goal);if(stage.key!==null)expect(s.hasKey).toBe(true);
+    let s=initialState();for(const choice of solution!)s=jump(stage,s,choice);expect(s.status).toBe('clear');expect(s.position).toBe(stage.dynamic?stage.dynamic.goal[s.turn%stage.dynamic.goal.length]:stage.goal);if(stage.key!==null)expect(s.hasKey).toBe(true);
     const [low,high]=stageBounds(stage);expect(high-low+1).toBeLessThanOrEqual(256);for(const h of s.history){expect(h.landing).toBeGreaterThanOrEqual(low);expect(h.destination).toBeLessThanOrEqual(high);}
   });
   it('introduces the specified rules by chapter',()=>{for(const s of STAGES){if(s.id<=5)expect(s.turns.length).toBeLessThanOrEqual(4);if(s.id>=11&&s.id<=15)expect(s.hazards.length).toBeGreaterThan(0);if(s.id>=16&&s.id<=20)expect(s.turns.flat().some(x=>x<0)).toBe(true);if(s.id>=21&&s.id<=25)expect(Object.keys(s.springs).length).toBeGreaterThan(0);if(s.id>=26&&s.id<=30)expect(Object.keys(s.warps).length).toBeGreaterThan(0);if(s.id>=31&&s.id<=35)expect(s.key).not.toBeNull();}});

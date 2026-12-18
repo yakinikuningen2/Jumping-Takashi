@@ -2,7 +2,24 @@
 
 対象：Jumping Takashi / `https://jumping-takashi.vercel.app/`
 
-ローカルの接続先は、提供いただいた `https://kmusrwzsyvejrlzdewjz.supabase.co` と公開キーを `.env.local` に設定済みです。公開キーで認証設定の読み取りがHTTP 200になることを確認しました。確認時点ではGoogleログインが無効で、コース用テーブルはまだ存在しませんでした。以下のSQL適用・Edge Function公開・Google設定・Vercel再デプロイは、所有者のアカウントで行う必要があります。公開キーだけではこれらの管理操作はできません。
+**2026-12-18の本番対応**：コース形式2の追加SQL `supabase/migrations/202612180001_dynamic_courses.sql` を本番に適用し、共通ゲームルールを同期した `course-api` を再デプロイしました。旧形式1と既存バージョンは保持します。SQLの形式1・2の受け入れ、不正周期の拒否、RLS、匿名書き込みと直接投稿RPCの拒否を本番で確認しました。APIは未ログイン一覧取得200、未ログイン投稿401です。Googleアカウントでの実投稿は今回の本番スモークテストでは行っていません。
+
+接続先は `https://kmusrwzsyvejrlzdewjz.supabase.co` です。公開URL・公開キーは `.env.local` に設定済みです。既存のGoogle設定とSecretsを変更せず、所有者がログイン済みのCLIで上記の本番対応を実施しました。以下は新しい環境を構築する場合の手順です。公開キーだけでは管理操作はできません。
+
+## 動的コース対応の更新手順
+
+対象プロジェクトでは追加SQLも適用済みのため、**初回SQLや追加SQLを再実行しないでください**。SQL Editor／`db query`による適用とCLIのマイグレーション履歴は別です。履歴を確認せずに `db push` で二重適用しないでください。別環境では初回SQL、追加SQL、API更新、フロント公開の順に実施します。追加SQLはトランザクション内で実行し、既存コース・クリア記録を削除しません。
+
+```powershell
+# 初回SQL済み・追加SQL未適用の別環境だけで実行
+npx.cmd --yes --package=supabase supabase db query --remote=対象プロジェクトID --file supabase/migrations/202612180001_dynamic_courses.sql --yes
+node scripts/sync-edge.mjs
+npx.cmd --yes --package=supabase supabase functions deploy course-api --remote=対象プロジェクトID --use-api --yes
+```
+
+本番と同じURL・公開キーの `.env.local` を使い、`node scripts/smoke-community.mjs` で一覧200・未ログイン投稿401を確認できます。このスクリプトは手動実行専用で、ゲーム起動時には呼びません。データを作成しません。
+
+DBの確認SQLは `supabase/checks/dynamic-readonly.sql` です。所有者接続からREAD ONLYトランザクションでservice_role専用の検証関数を呼び出します。`db query --file supabase/checks/dynamic-readonly.sql --remote=対象プロジェクトID --yes` で実行します。CLIの `--read-only` 接続ロールには検証関数の実行権限がないため、このファイル自体がREAD ONLYを指定します。権限を追加する必要はありません。
 
 ## 1. データベースを作成
 

@@ -1,3 +1,4 @@
+import {dynamicInitial,dynamicStep,dynamicGoal,type DynamicRules,type DynamicState} from './dynamic.ts';
 export type Choice = number;
 export type SpringEffect = Readonly<{kind:'add'|'multiply'; value:number}>;
 export interface Stage {
@@ -8,9 +9,10 @@ export interface Stage {
   warps: Readonly<Record<number, number>>; key: number | null;
   decoySprings?:readonly number[];
   decoyWarps?:readonly number[];
+  dynamic?:DynamicRules;
 }
 export type Status = 'playing' | 'clear' | 'failed';
-export interface Snapshot { position: number; turn: number; spring:SpringEffect|null; multiplier:number; hasKey: boolean; status: Status; reason: string }
+export interface Snapshot { position: number; turn: number; spring:SpringEffect|null; multiplier:number; hasKey: boolean; status: Status; reason: string; dynamic?:DynamicState }
 export interface Step { choice: Choice; distance: number; landing: number; destination: number; before: Snapshot }
 export interface GameState extends Snapshot { history: readonly Step[] }
 export const initialState = (): GameState => ({position:0,turn:0,spring:null,multiplier:1,hasKey:false,status:'playing',reason:'',history:[]});
@@ -22,11 +24,12 @@ export function warpDestination(warps:Stage['warps'],position:number):number {
   const reverse=Object.entries(warps).find(([,other])=>other===position);
   return reverse?Number(reverse[0]):position;
 }
-function stateKey(state:GameState):string {return `${state.position}:${state.multiplier}:${state.spring?.kind??''}:${state.spring?.value??0}:${state.hasKey}`;}
+function stateKey(state:GameState):string {return `${state.position}:${state.multiplier}:${state.spring?.kind??''}:${state.spring?.value??0}:${state.hasKey}:${JSON.stringify(state.dynamic??null)}`;}
 export function jump(stage: Stage, state: GameState, choice: Choice): GameState {
   if (state.status !== 'playing' || !stage.turns[state.turn]) return state;
   if(!Number.isInteger(choice)||choice<0||choice>=stage.turns[state.turn].length)return state;
-  const distance = jumpDistance(stage.turns[state.turn][choice],state);
+  const base=state.dynamic?.nextChoices?.[choice]??stage.turns[state.turn][choice];
+  const distance = jumpDistance(base,state);
   const landing = state.position + distance;
   const destination = warpDestination(stage.warps,landing);
   const { history, ...before } = state;
@@ -35,12 +38,20 @@ export function jump(stage: Stage, state: GameState, choice: Choice): GameState 
   if (stage.hazards.includes(landing) || stage.hazards.includes(destination)) {
     return {...next,status:'failed',reason:'トゲに当たった'};
   }
+  if(stage.dynamic){
+    const previous=state.dynamic??dynamicInitial(stage.dynamic);
+    const dynamic=dynamicStep(stage.dynamic,previous,distance,stage.turns.length,p=>warpDestination(stage.warps,p));
+    next.dynamic=dynamic;
+    if(dynamic.status==='failed')return {...next,status:'failed',reason:dynamic.reason};
+    for(const p of previous.companions){const raw=p+distance,settled=warpDestination(stage.warps,raw);if(stage.hazards.includes(raw)||stage.hazards.includes(settled))return {...next,status:'failed',reason:'トゲに当たった'};}
+  }
   next.hasKey = state.hasKey || stage.key === landing || stage.key === destination;
   const effect=stage.springs[destination];
   if(effect?.kind==='multiply')next.multiplier*=effect.value;
   else if(effect?.kind==='add')next.spring=effect;
   if (next.turn === stage.turns.length) {
-    if (next.position !== stage.goal) {next.status='failed';const short=stage.goal<0?next.position>stage.goal:next.position<stage.goal;next.reason=short?'届かなかった':'とびこえてしまった';}
+    const goal=stage.dynamic?dynamicGoal(stage.dynamic,next.turn):stage.goal;
+    if (next.position !== goal) {next.status='failed';const short=goal<0?next.position>goal:next.position<goal;next.reason=short?'届かなかった':'とびこえてしまった';}
     else if (stage.key !== null && !next.hasKey) {next.status='failed';next.reason='鍵がなかった';}
     else next.status='clear';
   }
@@ -67,6 +78,7 @@ export function solve(stage: Stage): Choice[] | null {
 }
 export function stageBounds(stage:Stage): [number,number] {
   const points=[0,stage.goal,...stage.hazards,...Object.keys(stage.springs).map(Number),...Object.keys(stage.warps).map(Number),...Object.values(stage.warps),stage.key??0];
+  if(stage.dynamic)points.push(...stage.dynamic.goal,...stage.dynamic.collapsing,...stage.dynamic.platforms.flatMap(p=>p.positions),...stage.dynamic.hazards.flatMap(p=>p.positions),...Object.keys(stage.dynamic.switches).map(Number),...Object.keys(stage.dynamic.nextChoices).map(Number),...stage.dynamic.companions.flatMap(c=>[c.start,c.goal]));
   let low=Math.min(...points),high=Math.max(...points);
   let frontier=[initialState()];
   for(let t=0;t<stage.turns.length;t++) {
@@ -74,6 +86,7 @@ export function stageBounds(stage:Stage): [number,number] {
     for(const state of frontier)for(const [choice] of stage.turns[t].entries()) {
       const s=jump(stage,state,choice),step=s.history.at(-1)!;
       low=Math.min(low,step.landing,step.destination);high=Math.max(high,step.landing,step.destination);
+      if(s.dynamic)for(const p of s.dynamic.companions){low=Math.min(low,p);high=Math.max(high,p);}
       const key=stateKey(s);
       if(s.status==='playing'&&!seen.has(key)){seen.add(key);next.push(s);}
     }

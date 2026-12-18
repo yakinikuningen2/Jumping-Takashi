@@ -1,13 +1,13 @@
 {
-  "verifiedAt": "2026-12-06T03:24:27.295Z",
-  "stages": 60,
-  "passed": 60,
+  "verifiedAt": "2026-12-18T02:59:53.715Z",
+  "stages": 105,
+  "passed": 105,
   "failed": 0,
   "method": "Independent exhaustive rules model plus actual-engine replay; solution sequences omitted.",
   "results": [
     {
       "id": 1,
-      "label": "1",
+      "label": "01",
       "turns": 2,
       "choices": 2,
       "winningPlans": 1,
@@ -15,7 +15,7 @@
     },
     {
       "id": 2,
-      "label": "2",
+      "label": "02",
       "turns": 3,
       "choices": 2,
       "winningPlans": 2,
@@ -23,7 +23,7 @@
     },
     {
       "id": 3,
-      "label": "3",
+      "label": "03",
       "turns": 3,
       "choices": 2,
       "winningPlans": 2,
@@ -31,7 +31,7 @@
     },
     {
       "id": 4,
-      "label": "4",
+      "label": "04",
       "turns": 4,
       "choices": 2,
       "winningPlans": 4,
@@ -39,7 +39,7 @@
     },
     {
       "id": 5,
-      "label": "5",
+      "label": "05",
       "turns": 4,
       "choices": 2,
       "winningPlans": 2,
@@ -47,7 +47,7 @@
     },
     {
       "id": 6,
-      "label": "6",
+      "label": "06",
       "turns": 5,
       "choices": 2,
       "winningPlans": 6,
@@ -55,7 +55,7 @@
     },
     {
       "id": 7,
-      "label": "7",
+      "label": "07",
       "turns": 6,
       "choices": 2,
       "winningPlans": 9,
@@ -63,7 +63,7 @@
     },
     {
       "id": 8,
-      "label": "8",
+      "label": "08",
       "turns": 7,
       "choices": 2,
       "winningPlans": 12,
@@ -71,7 +71,7 @@
     },
     {
       "id": 9,
-      "label": "9",
+      "label": "09",
       "turns": 7,
       "choices": 2,
       "winningPlans": 7,
@@ -400,6 +400,366 @@
     {
       "id": 50,
       "label": "50",
+      "turns": 8,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 61,
+      "label": "51",
+      "turns": 4,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 62,
+      "label": "52",
+      "turns": 5,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 63,
+      "label": "53",
+      "turns": 6,
+      "choices": 2,
+      "winningPlans": 2,
+      "clearable": true
+    },
+    {
+      "id": 64,
+      "label": "54",
+      "turns": 7,
+      "choices": 2,
+      "winningPlans": 2,
+      "clearable": true
+    },
+    {
+      "id": 65,
+      "label": "55",
+      "turns": 8,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 66,
+      "label": "56",
+      "turns": 5,
+      "choices": 2,
+      "winningPlans": 2,
+      "clearable": true
+    },
+    {
+      "id": 67,
+      "label": "57",
+      "turns": 6,
+      "choices": 2,
+      "winningPlans": 3,
+      "clearable": true
+    },
+    {
+      "id": 68,
+      "label": "58",
+      "turns": 7,
+      "choices": 2,
+      "winningPlans": 3,
+      "clearable": true
+    },
+    {
+      "id": 69,
+      "label": "59",
+      "turns": 8,
+      "choices": 2,
+      "winningPlans": 2,
+      "clearable": true
+    },
+    {
+      "id": 70,
+      "label": "60",
+      "turns": 8,
+      "choices": 2,
+      "winningPlans": 2,
+      "clearable": true
+    },
+    {
+      "id": 71,
+      "label": "61",
+      "turns": 5,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 72,
+      "label": "62",
+      "turns": 6,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 73,
+      "label": "63",
+      "turns": 7,
+      "choices": 2,
+      "winningPlans": 3,
+      "clearable": true
+    },
+    {
+      "id": 74,
+      "label": "64",
+      "turns": 8,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 75,
+      "label": "65",
+      "turns": 8,
+      "choices": 2,
+      "winningPlans": 2,
+      "clearable": true
+    },
+    {
+      "id": 76,
+      "label": "66",
+      "turns": 5,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 77,
+      "label": "67",
+      "turns": 6,
+      "choices": 2,
+      "winningPlans": 2,
+      "clearable": true
+    },
+    {
+      "id": 78,
+      "label": "68",
+      "turns": 7,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 79,
+      "label": "69",
+      "turns": 8,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 80,
+      "label": "70",
+      "turns": 8,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 81,
+      "label": "71",
+      "turns": 5,
+      "choices": 2,
+      "winningPlans": 2,
+      "clearable": true
+    },
+    {
+      "id": 82,
+      "label": "72",
+      "turns": 6,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 83,
+      "label": "73",
+      "turns": 7,
+      "choices": 2,
+      "winningPlans": 2,
+      "clearable": true
+    },
+    {
+      "id": 84,
+      "label": "74",
+      "turns": 8,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 85,
+      "label": "75",
+      "turns": 8,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 86,
+      "label": "76",
+      "turns": 5,
+      "choices": 2,
+      "winningPlans": 2,
+      "clearable": true
+    },
+    {
+      "id": 87,
+      "label": "77",
+      "turns": 6,
+      "choices": 2,
+      "winningPlans": 3,
+      "clearable": true
+    },
+    {
+      "id": 88,
+      "label": "78",
+      "turns": 7,
+      "choices": 2,
+      "winningPlans": 3,
+      "clearable": true
+    },
+    {
+      "id": 89,
+      "label": "79",
+      "turns": 8,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 90,
+      "label": "80",
+      "turns": 8,
+      "choices": 2,
+      "winningPlans": 2,
+      "clearable": true
+    },
+    {
+      "id": 91,
+      "label": "81",
+      "turns": 5,
+      "choices": 2,
+      "winningPlans": 2,
+      "clearable": true
+    },
+    {
+      "id": 92,
+      "label": "82",
+      "turns": 6,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 93,
+      "label": "83",
+      "turns": 7,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 94,
+      "label": "84",
+      "turns": 8,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 95,
+      "label": "85",
+      "turns": 8,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 96,
+      "label": "86",
+      "turns": 5,
+      "choices": 2,
+      "winningPlans": 3,
+      "clearable": true
+    },
+    {
+      "id": 97,
+      "label": "87",
+      "turns": 6,
+      "choices": 2,
+      "winningPlans": 3,
+      "clearable": true
+    },
+    {
+      "id": 98,
+      "label": "88",
+      "turns": 7,
+      "choices": 2,
+      "winningPlans": 2,
+      "clearable": true
+    },
+    {
+      "id": 99,
+      "label": "89",
+      "turns": 8,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 100,
+      "label": "90",
+      "turns": 8,
+      "choices": 2,
+      "winningPlans": 2,
+      "clearable": true
+    },
+    {
+      "id": 101,
+      "label": "91",
+      "turns": 5,
+      "choices": 2,
+      "winningPlans": 3,
+      "clearable": true
+    },
+    {
+      "id": 102,
+      "label": "92",
+      "turns": 6,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 103,
+      "label": "93",
+      "turns": 7,
+      "choices": 2,
+      "winningPlans": 2,
+      "clearable": true
+    },
+    {
+      "id": 104,
+      "label": "94",
+      "turns": 8,
+      "choices": 2,
+      "winningPlans": 1,
+      "clearable": true
+    },
+    {
+      "id": 105,
+      "label": "95",
       "turns": 8,
       "choices": 2,
       "winningPlans": 1,

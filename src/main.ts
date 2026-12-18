@@ -2,11 +2,12 @@ import './style.css';
 import { GameScene } from './scene';
 import { initialState, jump, jumpDistance, type Choice, type GameState,type Stage } from './game';
 import { STAGES } from './stages';
-import { REGULAR_STAGE_COUNT } from './config';
+import { STAGE_ORDER,isExtraStage as isExtra,stageLabel,stageAccessibleName,adjacentStageId } from './config';
 import { projectLayout } from './layout';
 import { freshSave, loadSave, persist, recordClear, unlocked, type StorageLike } from './save';
 import {CourseHub,type CoursePlay} from './community';
 import {escapeHtml} from './course-schema';
+import {dynamicGoal} from './dynamic';
 
 const icon=(name:string):string=>{
   if(name==='lock'||name==='unlock')return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0${name==='lock'?'v3':''}M12 14v3"/></svg>`;
@@ -14,9 +15,7 @@ const icon=(name:string):string=>{
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]??paths.flag}</svg>`;
 };
 const number=(n:number)=>String(n).padStart(2,'0');
-const isExtra=(id:number)=>id>REGULAR_STAGE_COUNT;
-const stageLabel=(id:number)=>isExtra(id)?`EX ${id-REGULAR_STAGE_COUNT}`:number(id);
-const stageAccessibleName=(id:number)=>isExtra(id)?`EXステージ ${id-REGULAR_STAGE_COUNT}`:`ステージ ${id}`;
+const catalog=STAGE_ORDER.map(id=>STAGES[id-1]);
 const signed=(n:number)=>n>0?`+${n}`:String(n);
 const choiceLabel=(choice:Choice)=>String.fromCharCode(65+choice);
 let storage:StorageLike;try {storage=window.localStorage;}catch {storage={getItem:()=>null,setItem:()=>{throw Error('storage unavailable');}};}
@@ -30,7 +29,7 @@ app.innerHTML=`
   <nav aria-label="メニュー"><button id="stages">${icon('grid')}<span>ステージ選択</span></button><button id="help" aria-label="遊び方">${icon('help')}<span>遊び方</span></button><button id="settings" aria-label="設定">${icon('settings')}</button></nav></header>
   <main><div id="world" class="world title-world"></div>
   <section id="title-screen" class="title-screen"><h1>Jumping Takashi</h1><div class="title-actions"><button id="start-over" class="primary title-menu-button" title="ステージ1から遊ぶ">最初から</button><button id="play" class="primary title-menu-button">続きから</button><button id="title-stages" class="primary title-menu-button"><span>ステージ<span class="title-stage-label">選択</span></span></button></div><div class="course-title-actions"><button class="secondary" id="official-courses">公式コース</button><button class="secondary" id="create-course">コースをつくる</button><button class="secondary" id="community-courses">みんなのコース</button><button class="secondary" id="my-courses">マイコース</button></div></section>
-  <section id="course-hub" hidden></section><section id="game-ui" hidden><div id="hud" class="hud"></div><div class="world-tools"><button id="course-back" class="course-back" hidden>戻る</button><button class="stage-step" id="previous-stage" aria-label="前のステージ" title="前のステージ">‹</button><button class="stage-step" id="next-play-stage" aria-label="次のステージ" title="次のステージ">›</button><button id="camera" aria-label="視点をリセット" title="視点をリセット">${icon('focus')}</button></div><section id="stage-map" class="stage-map" aria-label="ステージの配置図"></section><section id="controls" class="controls"></section></section>
+  <section id="course-hub" hidden></section><section id="game-ui" hidden><div id="hud" class="hud"></div><div class="world-tools"><button id="course-back" class="course-back" hidden>戻る</button><button id="dynamic-info" class="course-back" hidden>動き</button><button class="stage-step" id="previous-stage" aria-label="前のステージ" title="前のステージ">‹</button><button class="stage-step" id="next-play-stage" aria-label="次のステージ" title="次のステージ">›</button><button id="camera" aria-label="視点をリセット" title="視点をリセット">${icon('focus')}</button></div><section id="stage-map" class="stage-map" aria-label="ステージの配置図"></section><section id="controls" class="controls"></section></section>
   </main><footer id="footer"><button id="about">ABOUT THIS GAME</button><nav aria-label="規約とお問い合わせ"><a href="./privacy.html">プライバシーポリシー</a><a href="./terms.html">利用規約</a><a href="https://docs.google.com/forms/d/e/1FAIpQLScdje_hIKYSUIdS4H2OXE95MJBN-4AJRZF2_MDhBhHYu7XjFA/viewform" target="_blank" rel="noopener noreferrer">お問い合わせ</a></nav></footer>
   <dialog id="dialog"><div id="dialog-content"></div></dialog><div id="toast" class="toast" role="status"></div><div id="announcer" class="sr-only" aria-live="polite"></div>`;
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
@@ -41,10 +40,10 @@ function sound(kind:'jump'|'clear'|'fail'):void {
   if(!save.settings.sound)return;
   try {audio??=new AudioContext();void audio.resume();const notes=kind==='clear'?[523,659,784,1047]:kind==='fail'?[220,165]:[330,495];notes.forEach((f,i)=>{const o=audio!.createOscillator(),g=audio!.createGain(),t=audio!.currentTime+i*.09;o.type='sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.055,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.17);o.connect(g);g.connect(audio!.destination);o.start(t);o.stop(t+.2);});}catch{/* Sound is optional. */}
 }
-function fallback():void {if(!scene){$('world').innerHTML=`<div class="fallback"><span>3D表示を利用できないため、座標表示でプレイしています。</span><b>${state.position}</b><p>現在地 ${state.position} · ゴール ${stage.goal}</p></div>`;}}
+function fallback():void {if(!scene){$('world').innerHTML=`<div class="fallback"><span>3D表示を利用できないため、座標表示でプレイしています。</span><b>${state.position}</b><p>現在地 ${state.position} · ゴール ${stage.dynamic?dynamicGoal(stage.dynamic,state.turn):stage.goal}</p></div>`;}}
 try {scene=new GameScene($('world'),save.settings);scene.setStage(stage,state);}catch(error) {scene?.dispose();scene=null;console.warn('3D表示を開始できないため座標表示に切り替えました。',error);fallback();}
 const courseHub=new CourseHub({root:$('course-hub'),storage,notice:toast,home:showHome,play:startCourse,show:editor=>{if(busy)return;closeDialog();playing=false;customPlay=null;$('title-screen').hidden=true;$('game-ui').hidden=true;$('footer').hidden=true;$('world').classList.remove('title-world');document.body.classList.remove('in-game');document.body.classList.add('course-mode');document.body.classList.toggle('course-browse',!editor);},preview:(previewStage,range)=>{scene?.setStage(previewStage,initialState(),range);if(!scene)$('world').innerHTML='<div class="fallback"><b>0</b><p>3D表示を利用できないため座標入力で配置できます。</p></div>';},pick:(callback,range)=>scene?.setEditorPick(callback,range)});
-function nextStageId():number {for(let i=1;i<=STAGES.length;i++)if(unlocked(save,i)&&!save.cleared.includes(i))return i;return STAGES.length;}
+function nextStageId():number {for(const id of STAGE_ORDER)if(unlocked(save,id)&&!save.cleared.includes(id))return id;return STAGE_ORDER.at(-1)!;}
 function closeDialog():void {dialog.close();}
 function openDialog(title:string,content:string,extraClass=''):void {
   $('dialog-content').innerHTML=`<div class="dialog-head"><div><h2 id="dialog-title">${title}</h2></div><button class="icon-button" id="close-dialog" aria-label="閉じる">${icon('close')}</button></div>${content}`;
@@ -65,12 +64,14 @@ function beginStage(next:Stage):void {
 function render():void {
   updateGoalLock();
   const remaining=stage.turns.length-state.turn;
-  $('hud').innerHTML=`<div class="stage-stat ${isExtra(stage.id)?'ex-stage':''}"><span class="stat-label">ステージ</span><b>${customPlay?(customPlay.kind==='test'?'テスト':'投稿'):stageLabel(stage.id)}</b></div><div class="position-stat"><span class="stat-label">現在地</span><b>${state.position}</b></div><div class="goal-stat"><span class="stat-label">ゴールまで</span><b id="goal-distance">${stage.goal-state.position}<small>マス</small></b><span class="goal-coordinate">ゴール座標 ${stage.goal}</span></div><div><span class="stat-label">残り</span><b>${remaining}<small> 回</small></b></div>`;
+  const goal=stage.dynamic?dynamicGoal(stage.dynamic,state.turn):stage.goal;
+  $('hud').innerHTML=`<div class="stage-stat ${isExtra(stage.id)?'ex-stage':''}"><span class="stat-label">ステージ</span><b>${customPlay?(customPlay.kind==='test'?'テスト':'投稿'):stageLabel(stage.id)}</b></div><div class="position-stat"><span class="stat-label">現在地</span><b>${state.position}</b></div><div class="goal-stat"><span class="stat-label">ゴールまで</span><b id="goal-distance">${goal-state.position}<small>マス</small></b><span class="goal-coordinate">ゴール座標 ${goal}</span></div><div><span class="stat-label">残り</span><b>${remaining}<small> 回</small></b></div>`;
   $<HTMLButtonElement>('stages').disabled=busy;
-  $<HTMLButtonElement>('previous-stage').disabled=busy||!unlocked(save,stage.id-1);
-  $<HTMLButtonElement>('next-play-stage').disabled=busy||!unlocked(save,stage.id+1);
+  $<HTMLButtonElement>('previous-stage').disabled=busy||!unlocked(save,adjacentStageId(stage.id,-1));
+  $<HTMLButtonElement>('next-play-stage').disabled=busy||!unlocked(save,adjacentStageId(stage.id,1));
   $('previous-stage').hidden=!!customPlay;$('next-play-stage').hidden=!!customPlay;
   $('course-back').hidden=!customPlay;$<HTMLButtonElement>('course-back').disabled=busy;
+  $('dynamic-info').hidden=!stage.dynamic;$<HTMLButtonElement>('dynamic-info').disabled=busy;
   const planningTurn=plan.findIndex(choice=>choice===null);
   const ready=planningTurn===-1;
   const activeTurn=busy?state.turn:planningTurn;
@@ -78,7 +79,8 @@ function render():void {
   const valuesFor=(turn:number)=>{
     const before=state.history[turn]?.before??state;
     const spring=state.history[turn]||turn===state.turn?before.spring:null;
-    return stage.turns[turn].map(distance=>jumpDistance(distance,{multiplier:before.multiplier,spring}));
+    const options=state.history[turn]||turn===state.turn?before.dynamic?.nextChoices:null;
+    return (options??stage.turns[turn]).map(distance=>jumpDistance(distance,{multiplier:before.multiplier,spring}));
   };
   const pair=valuesFor(displayedTurn);
   const count=plan.filter(choice=>choice!==null).length;
@@ -133,11 +135,12 @@ function goBack():void {
 function retry():void {if(busy)return;if(customPlay)startCourse(customPlay);else start(stage.id);}
 function resultMarkup():string {
   const clear=state.status==='clear';
-  const canAdvance=stage.id<STAGES.length&&unlocked(save,stage.id+1);
+  const resultGoal=stage.dynamic?dynamicGoal(stage.dynamic,state.turn):stage.goal;
+  const canAdvance=unlocked(save,adjacentStageId(stage.id,1));
   const restartLabel=clear?'リセット':'やり直す';
   const close=clear?`<button class="icon-button" id="close-dialog" aria-label="閉じる">${icon('close')}</button>`:'';
   const advance=clear?`<div class="result-dialog-actions"><button class="secondary" id="next-stage">${canAdvance?'次のステージへ':'ステージ一覧へ'}</button></div>`:'';
-  return `<section class="result-panel"><header class="result-dialog-heading"><div><span class="result-stage">${isExtra(stage.id)?'':'STAGE '}${stageLabel(stage.id)}</span><h2 id="result-title">${clear?'STAGE CLEAR':'FAILED'}</h2></div>${close}</header>${clear?'':`<p class="result-reason">${state.reason}</p>`}<div class="flight-history" aria-label="今回のジャンプ距離">${state.history.map(h=>`<span class="route-chip">${signed(h.distance)}</span>`).join('<span>·</span>')}</div><p class="result-coordinate">着地 ${state.position} / ゴール ${stage.goal}</p>${advance}<div class="result-navigation"><button class="secondary" id="result-retry" title="${restartLabel}" aria-label="${restartLabel}">${restartLabel}</button><button class="secondary" id="result-stages">ステージ選択</button></div></section>`;
+  return `<section class="result-panel"><header class="result-dialog-heading"><div><span class="result-stage">${isExtra(stage.id)?'':'STAGE '}${stageLabel(stage.id)}</span><h2 id="result-title">${clear?'STAGE CLEAR':'FAILED'}</h2></div>${close}</header>${clear?'':`<p class="result-reason">${state.reason}</p>`}<div class="flight-history" aria-label="今回のジャンプ距離">${state.history.map(h=>`<span class="route-chip">${signed(h.distance)}</span>`).join('<span>·</span>')}</div><p class="result-coordinate">着地 ${state.position} / ゴール ${resultGoal}</p>${advance}<div class="result-navigation"><button class="secondary" id="result-retry" title="${restartLabel}" aria-label="${restartLabel}">${restartLabel}</button><button class="secondary" id="result-stages">ステージ選択</button></div></section>`;
 }
 function showResult(announce=true):void {
   if(customPlay){showCourseResult();return;}
@@ -148,24 +151,25 @@ function showResult(announce=true):void {
   dialog.className='result-dialog';dialog.setAttribute('aria-labelledby','result-title');
   if(!dialog.open)dialog.showModal();
   const close=$('close-dialog');if(close)close.onclick=closeDialog;
-  if(clear){$('next-stage').onclick=()=>stage.id<STAGES.length&&unlocked(save,stage.id+1)?start(stage.id+1):stageMenu();}
+  if(clear){$('next-stage').onclick=()=>unlocked(save,adjacentStageId(stage.id,1))?start(adjacentStageId(stage.id,1)):stageMenu();}
   $('result-retry').onclick=retry;$('result-stages').onclick=stageMenu;
 }
 function showCourseResult():void {
   const context=customPlay;if(!context)return;const clear=state.status==='clear';
+  const goal=stage.dynamic?dynamicGoal(stage.dynamic,state.turn):stage.goal;
   sound(clear?'clear':'fail');
-  $('dialog-content').innerHTML=`<section class="result-panel"><div class="result-stage">${escapeHtml(context.title)}</div><h2 id="result-title">${clear?'COURSE CLEAR':'FAILED'}</h2>${context.author?`<p>制作者：${escapeHtml(context.author)}</p>`:''}${clear?'':`<p class="result-reason">${state.reason}</p>`}<p class="result-coordinate">着地 ${state.position} / ゴール ${stage.goal}</p><div class="result-navigation"><button class="secondary" id="custom-retry">${clear?'リセット':'やり直す'}</button><button class="secondary" id="custom-back">${context.kind==='test'?'編集に戻る':'一覧に戻る'}</button></div>${clear&&context.kind==='published'?'<div class="result-navigation"><button class="secondary" id="custom-like">いいね</button><button class="secondary" id="custom-share">Xへ共有</button></div>':''}</section>`;
+  $('dialog-content').innerHTML=`<section class="result-panel"><div class="result-stage">${escapeHtml(context.title)}</div><h2 id="result-title">${clear?'COURSE CLEAR':'FAILED'}</h2>${context.author?`<p>制作者：${escapeHtml(context.author)}</p>`:''}${clear?'':`<p class="result-reason">${state.reason}</p>`}<p class="result-coordinate">着地 ${state.position} / ゴール ${goal}</p><div class="result-navigation"><button class="secondary" id="custom-retry">${clear?'リセット':'やり直す'}</button><button class="secondary" id="custom-back">${context.kind==='test'?'編集に戻る':'一覧に戻る'}</button></div>${clear&&context.kind==='published'?'<div class="result-navigation"><button class="secondary" id="custom-like">いいね</button><button class="secondary" id="custom-share">Xへ共有</button></div>':''}</section>`;
   dialog.className='result-dialog';dialog.setAttribute('aria-labelledby','result-title');if(!dialog.open)dialog.showModal();
   $('custom-retry').onclick=retry;$('custom-back').onclick=()=>{closeDialog();context.back();};
   const like=$('custom-like');if(like)like.onclick=()=>{void context.like?.().catch(error=>toast(error instanceof Error?error.message:'いいねできませんでした。'));};
   const share=$('custom-share');if(share)share.onclick=()=>context.share?.();
 }
 const STAGES_PER_PAGE=10;
-function stageMenu():void {stagePage(Math.floor(((playing&&stage.id>0?stage.id:nextStageId())-1)/STAGES_PER_PAGE));}
+function stageMenu():void {stagePage(Math.floor(STAGE_ORDER.indexOf(playing&&stage.id>0?stage.id:nextStageId())/STAGES_PER_PAGE));}
 function stagePage(index:number):void {
   if(busy)return;
   const pages=Math.ceil(STAGES.length/STAGES_PER_PAGE);
-  openDialog('ステージを選ぶ',`<div class="progress-summary"><span>${save.cleared.length}<small> / ${STAGES.length} CLEAR</small></span><div class="progress-track"><i style="width:${save.cleared.length/STAGES.length*100}%"></i></div></div><div class="stage-grid">${STAGES.slice(index*STAGES_PER_PAGE,(index+1)*STAGES_PER_PAGE).map(s=>{const clear=save.cleared.includes(s.id),isOpen=unlocked(save,s.id);return `<button class="stage-cell ${isExtra(s.id)?'ex-stage':''} ${clear?'completed':''} ${s.id===stage.id&&playing?'selected':''}" data-stage="${s.id}" ${isOpen?'':'disabled'} aria-label="${stageAccessibleName(s.id)} ${s.name} ${clear?'クリア済み':isOpen?'挑戦可能':'未解放'}"><b>${stageLabel(s.id)}</b><span>${clear?'✓':isOpen?'PLAY':icon('lock')}</span></button>`;}).join('')}</div><div class="page-navigation"><button class="secondary" id="stage-prev" ${index===0?'disabled':''}>前へ</button><span>${index+1} / ${pages}</span><button class="secondary" id="stage-next" ${index===pages-1?'disabled':''}>次へ</button></div>`,'stage-dialog');
+  openDialog('ステージを選ぶ',`<div class="progress-summary"><span>${save.cleared.length}<small> / ${STAGES.length} CLEAR</small></span><div class="progress-track"><i style="width:${save.cleared.length/STAGES.length*100}%"></i></div></div><div class="stage-grid">${catalog.slice(index*STAGES_PER_PAGE,(index+1)*STAGES_PER_PAGE).map(s=>{const clear=save.cleared.includes(s.id),isOpen=unlocked(save,s.id);return `<button class="stage-cell ${isExtra(s.id)?'ex-stage':''} ${clear?'completed':''} ${s.id===stage.id&&playing?'selected':''}" data-stage="${s.id}" ${isOpen?'':'disabled'} aria-label="${stageAccessibleName(s.id)} ${s.name} ${clear?'クリア済み':isOpen?'挑戦可能':'未解放'}"><b>${stageLabel(s.id)}</b><span>${clear?'✓':isOpen?'PLAY':icon('lock')}</span></button>`;}).join('')}</div><div class="page-navigation"><button class="secondary" id="stage-prev" ${index===0?'disabled':''}>前へ</button><span>${index+1} / ${pages}</span><button class="secondary" id="stage-next" ${index===pages-1?'disabled':''}>次へ</button></div>`,'stage-dialog');
   document.querySelectorAll<HTMLButtonElement>('[data-stage]').forEach(button=>button.onclick=()=>start(Number(button.dataset.stage)));
   $('stage-prev').onclick=()=>{if(index>0)stagePage(index-1);};$('stage-next').onclick=()=>{if(index<pages-1)stagePage(index+1);};
 }
@@ -177,20 +181,18 @@ function renderMap():void {
   updateGoalLock();
 }
 function updateGoalLock():void {
-  const marker=document.querySelector<HTMLElement>('[data-goal-lock]');
-  if(!marker)return;
   const label=state.hasKey?'ゴール（解錠済み）':'ゴール（鍵が必要）';
-  marker.dataset.goalLock=state.hasKey?'unlocked':'locked';
-  marker.title=label;marker.setAttribute('aria-label',label);
-  marker.innerHTML=`${icon(state.hasKey?'unlock':'lock')}ゴール`;
+  document.querySelectorAll<HTMLElement>('[data-goal-lock]').forEach(marker=>{marker.dataset.goalLock=state.hasKey?'unlocked':'locked';marker.title=label;marker.setAttribute('aria-label',label);marker.innerHTML=`${icon(state.hasKey?'unlock':'lock')}ゴール`;});
 }
 function help():void {helpPage(0);}
 function helpPage(page:number):void {
   if(busy)return;
   const pages=[
-    `<h3>全部選んだら、そのままジャンプ。</h3><p>各回の選択肢から1つずつ選びます。最後の選択で、自動的にジャンプが始まります。</p><p>全部選ぶまでは、カードや「戻す」で選び直せます。</p><div class="rule-box">足場はスタートとゴールだけ。全ジャンプを使い、旗の座標にぴったり着地すればクリアです。途中で旗を通ってもクリアにはなりません。</div>`,
+    `<h3>全部選んだら、そのままジャンプ。</h3><p>各回の選択肢から1つずつ選びます。最後の選択で、自動的にジャンプが始まります。</p><p>全部選ぶまでは、カードや「戻す」で選び直せます。</p><div class="rule-box">全ジャンプを使い、旗の座標にぴったり着地すればクリアです。途中で旗を通ってもクリアにはなりません。</div>`,
     `<h3>操作</h3><p>PCでは1〜4で選択。2択では A / D、3・4択ではA〜Dでも選べます。Zで戻す、Rでリセットできます。</p><p>画面ドラッグで視点、上下ドラッグ・ホイールでズーム。カメラは結果に影響しません。</p><p>失敗したら選択を戻し、スタートから飛び直せます。</p>`,
     `<h3>空の上の仕掛け</h3><div class="gimmick-help"><p><i class="swatch hazard"></i><b>トゲ</b> 着地すると失敗。飛び越えはOK。</p><p><i class="swatch spring-add"></i><b>+のばね</b> 次の1回に表示の数を足します。</p><p><i class="swatch boost"></i><b>×のばね</b> 残りすべての数値を表示の数倍にします。</p><p><i class="swatch warp"></i><b>ワープ</b> どちら側からでも反対側へ移動。転送は1回のみ。</p><p>⚿ <b>鍵</b> 回収してからゴールへ。</p></div><p>倍率は掛け合わせます。+の効果は倍率を掛けた後に足します。</p>`,
+    `<h3>ターンで変わる仕掛け</h3><p>1ジャンプで1ターン進み、着地時の足場・障害物・ゴールで判定します。「動き」で周期と位置を確認できます。</p><p>崩れる足場は着地後に崩れます。スイッチによる反転は次の着地から有効です。</p>`,
+    `<h3>選択肢と連動キャラクター</h3><p>選択変更マスに着地すると、次の1回だけ基本距離が入れ替わります。計画したA・Bの位置は変わりません。</p><p>連動キャラクターは同じ距離を跳び、それぞれワープや危険判定を受けます。最後に全員が自分のゴールへ着地する必要があります。</p>`,
   ];
   openDialog('遊び方',`<div class="help-page">${pages[page]}</div><div class="page-navigation"><button class="secondary" id="help-prev" ${page===0?'disabled':''}>前へ</button><span>${page+1} / ${pages.length}</span><button class="secondary" id="help-next" ${page===pages.length-1?'disabled':''}>次へ</button></div>`);
   $('help-prev').onclick=()=>{if(page>0)helpPage(page-1);};$('help-next').onclick=()=>{if(page<pages.length-1)helpPage(page+1);};
@@ -208,8 +210,17 @@ function showHome():void {
   if(busy)return;courseHub.close();customPlay=null;closeDialog();playing=false;state=initialState();stage=STAGES[0];scene?.setStage(stage,state);$('title-screen').hidden=false;$('footer').hidden=false;$('game-ui').hidden=true;$('world').classList.add('title-world');document.body.classList.remove('in-game','course-mode','course-browse');fallback();
 }
 $('play').onclick=()=>start(nextStageId());$('start-over').onclick=()=>start(1);$('title-stages').onclick=stageMenu;$('home').onclick=showHome;$('stages').onclick=stageMenu;$('help').onclick=help;$('settings').onclick=settings;$('about').onclick=about;$('camera').onclick=()=>scene?.resetCamera();
-$('previous-stage').onclick=()=>start(stage.id-1);
-$('next-play-stage').onclick=()=>start(stage.id+1);
+  $('previous-stage').onclick=()=>start(adjacentStageId(stage.id,-1));
+  $('next-play-stage').onclick=()=>start(adjacentStageId(stage.id,1));
+$('dynamic-info').onclick=()=>dynamicInfo(0);
+function dynamicInfo(page:number):void {
+  const rules=stage.dynamic;if(!rules||busy)return;
+  const rows=[...rules.platforms.map((c,i)=>`足場${i+1}：${c.positions.join(' → ')} ／ ${c.active.map(a=>a?'有効':'消失').join(' → ')}${c.switchId?` ／ スイッチ ${escapeHtml(c.switchId)}`:''}`),...rules.hazards.map((c,i)=>`障害物${i+1}：${c.positions.join(' → ')} ／ ${c.active.map(a=>a?'有効':'無効').join(' → ')}${c.switchId?` ／ スイッチ ${escapeHtml(c.switchId)}`:''}`),...rules.collapsing.map(p=>`${p}：着地後に崩壊`),...Object.entries(rules.switches).map(([p,id])=>`${p}：スイッチ ${escapeHtml(id)}`),...Object.entries(rules.nextChoices).map(([p,values])=>`${p}：次の選択肢 ${values.join(' / ')}`),...(rules.goal.length>1?[`ゴール：${rules.goal.join(' → ')}`]:[]),...rules.companions.map((c,i)=>`キャラクター${i+2}：${c.start} → ゴール ${c.goal}`)];
+  const perPage=window.innerWidth<600||window.innerHeight<650?2:4;
+  const pages=Math.max(1,Math.ceil(rows.length/perPage));page=Math.max(0,Math.min(page,pages-1));
+  openDialog('仕掛けの動き',`<div class="help-page"><p>各列は開始時 → 1回目の着地時 → … の順で、末尾から繰り返します。</p>${rows.slice(page*perPage,page*perPage+perPage).map(row=>`<p>${row}</p>`).join('')}</div><div class="page-navigation"><button class="secondary" id="dynamic-prev" ${page?'':'disabled'}>前へ</button><span>${page+1} / ${pages}</span><button class="secondary" id="dynamic-next" ${page<pages-1?'':'disabled'}>次へ</button></div>`);
+  $('dynamic-prev').onclick=()=>dynamicInfo(page-1);$('dynamic-next').onclick=()=>dynamicInfo(page+1);
+}
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog();}});
 document.addEventListener('keydown',e=>{
   if(!playing||busy||dialog.open||e.repeat||e.ctrlKey||e.metaKey||e.altKey||['INPUT','SELECT','TEXTAREA'].includes((e.target as HTMLElement).tagName))return;

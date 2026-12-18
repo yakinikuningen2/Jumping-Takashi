@@ -5,6 +5,7 @@ dist/
 artifacts/
 .npm-cache/
 .browser-qa/
+supabase/.temp/
 .env
 .env.*
 !.env.example
